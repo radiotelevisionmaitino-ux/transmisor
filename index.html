@@ -99,4 +99,2324 @@
         .mov-name-input { background: transparent; border: none; border-bottom: 1px dashed #333; color: var(--accent); font-size: 0.6rem; text-align: center; width: 90%; margin: 4px 0 6px 0; outline: none; font-family: 'Inter', sans-serif; text-transform: uppercase; transition: 0.3s; }
         .mov-name-input:focus { border-bottom-color: var(--accent); }
 
-        .timers { font-family: 'Inter', sans-serif; font-size: 0.9rem; text-align: left; background: rgba(0,0,0,0.5); padding: 10px
+        .timers { font-family: 'Inter', sans-serif; font-size: 0.9rem; text-align: left; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px; margin-top: 10px; letter-spacing: 1px;}
+        .t-row { margin: 6px 0; color: #888; font-weight: bold; transition: 0.2s; }
+        .t-row.active { color: var(--danger); }
+        .t-row.live-active { color: #00e676; }
+        .deck-timer-container { display: flex; justify-content: space-between; font-size: 0.75rem; font-family: 'Inter', sans-serif; color: var(--accent); margin-top: 8px; padding: 0 4px; font-weight: bold;}
+
+        /* --- PANELES INFERIORES --- */
+        .bottom-panels { display: grid; grid-template-columns: 320px 1fr; gap: 15px; width: 100%; }
+        .sub-panel { background: var(--panel); padding: 15px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; }
+        .sub-panel h3 { margin-bottom: 12px; color: var(--accent); font-size: 0.85rem; border-bottom: 1px solid #333; padding-bottom: 6px; }
+        
+        .playlist-upload-btn { background: #2a2a30; border: 1px dashed var(--border); color: #888; padding: 8px; text-align: center; border-radius: 6px; cursor: pointer; font-size: 0.75rem; flex: 1; }
+        .playlist-upload-btn:hover { border-color: var(--accent); color: #fff; }
+        .playlist-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; max-height: 175px; border-radius: 5px; background: rgba(0,0,0,0.5); border: 1px solid var(--border); flex: 1; }
+        .playlist-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid #222; font-size: 0.7rem; color: #ccc; gap: 4px; }
+        .playlist-item.playing { background: rgba(0, 255, 170, 0.1); border-left: 2px solid var(--accent); }
+        .pl-actions { display: flex; align-items: center; flex-shrink: 0; }
+        .pl-actions button { background: #333; color: white; border: none; padding: 3px 6px; border-radius: 3px; cursor: pointer; font-weight: bold; margin-left: 3px; font-size: 0.65rem;}
+        .pl-actions button:hover { background: var(--accent); color: black; }
+        .pl-actions button.pl-del:hover { background: var(--danger); color: white; }
+        .auto-queue-info { font-size: 0.65rem; color: var(--warning); margin-top: 5px; display: flex; justify-content: space-between; }
+        
+        .config-input { width: calc(100% - 16px); background: #000; border: 1px solid var(--border); color: #00ffaa; padding: 8px; border-radius: 4px; font-family: 'Inter', sans-serif; margin-bottom: 8px; font-size: 0.8rem;}
+        .notes-area { flex: 1; width: calc(100% - 16px); min-height: 120px; background: #050508; border: 1px solid var(--border); color: #fff; padding: 12px; border-radius: 4px; resize: vertical; font-family: 'Inter', sans-serif; font-size: 0.85rem; line-height: 1.4; }
+        
+        /* --- MATRIZ DE PROCESAMIENTO --- */
+        .matrix-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        .matrix-row { display: flex; flex-direction: column; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; border: 1px solid #222; }
+        .matrix-row label { font-size: 0.65rem; color: #aaa; margin-bottom: 4px; text-transform: uppercase; font-weight: bold; }
+        .matrix-row select, .matrix-row input[type="range"] { width: 100%; background: #111; color: #fff; border: 1px solid #333; padding: 6px; border-radius: 4px; font-family: 'Inter', sans-serif; font-size: 0.75rem;}
+        .matrix-slider-group { display: flex; align-items: center; gap: 8px; }
+        .matrix-val { font-size: 0.65rem; color: var(--accent); width: 35px; text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="main-title-container">
+    <h1>Radio Maitino</h1>
+    <h2>Estudio de transmisión y grabación principal</h2>
+    <div class="date-time-display">
+        <div id="main-date-local">CARGANDO FECHA...</div>
+        <div class="local-time-large" id="local-time">00:00:00</div>
+    </div>
+</div>
+
+<div class="header-container">
+    <!-- IZQUIERDA: HORA UTC Y CLIMA ELCHE -->
+    <div class="clock-section" style="flex: 1; flex-direction: row; align-items: center; gap: 20px;">
+        <div>
+            <div class="date-display">TIEMPO UNIVERSAL</div>
+            <div class="clock-display">
+                <span id="utc-time">00:00</span>
+                <span class="utc-badge">UTC</span>
+            </div>
+        </div>
+        <div style="border-left: 1px solid #333; padding-left: 20px; display: flex; flex-direction: column; justify-content: center;">
+            <div class="date-display">ELCHE, ESP</div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 1.4rem; font-weight: 700; color: var(--accent); font-family: 'Inter', sans-serif;">
+                <i class="fas fa-circle-notch fa-spin" id="wx-icon"></i> <span id="wx-temp">--°C</span>
+            </div>
+            <div id="wx-desc" style="font-size: 0.7rem; color: #888; text-transform: uppercase; margin-top: 2px;">Conectando...</div>
+        </div>
+    </div>
+    
+    <!-- CENTRO: NEON LIVE -->
+    <div class="clock-section" style="flex: 1; align-items: center; justify-content: center;">
+        <div id="neon-live" class="neon-live">LIVE</div>
+    </div>
+    
+    <!-- DERECHA: CRONÓMETROS -->
+    <div class="clock-section" style="flex: 1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 40px; padding-right: 15px;">
+        
+        <!-- TEMPORIZADOR -->
+        <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <div class="date-display">TEMPORIZADOR</div>
+            <div class="clock-display" style="font-size: 2rem;" id="stopwatch">00:00:00.00</div>
+            <div class="sw-controls">
+                <button class="sw-btn" onclick="startSw()" title="Iniciar"><i class="fas fa-play"></i></button>
+                <button class="sw-btn" onclick="pauseSw()" title="Pausar"><i class="fas fa-pause"></i></button>
+                <button class="sw-btn" onclick="resetSw()" title="Reiniciar"><i class="fas fa-stop"></i></button>
+            </div>
+        </div>
+        
+        <!-- CUENTA ATRÁS -->
+        <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <div class="date-display">CUENTA ATRÁS</div>
+            <div class="clock-display" style="font-size: 2rem; color: var(--warning);" id="countdown">00:05:00</div>
+            <div class="sw-controls">
+                <input type="text" id="cd-hrs" class="cd-input" value="00" maxlength="2" oninput="onCdInputChange()">:
+                <input type="text" id="cd-min" class="cd-input" value="05" maxlength="2" oninput="onCdInputChange()">:
+                <input type="text" id="cd-sec" class="cd-input" value="00" maxlength="2" oninput="onCdInputChange()">
+                <button class="sw-btn" id="btn-cd-play" style="color: var(--warning);" onclick="startCd()" title="Iniciar / Pausar"><i class="fas fa-play"></i></button>
+                <button class="sw-btn" style="color: var(--warning);" onclick="resetCd()" title="Restablecer"><i class="fas fa-undo"></i></button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<div class="master-grid">
+    <div class="left-column">
+        <!-- MESA PRINCIPAL (8 Canales) -->
+        <div class="mixer">
+            <!-- MICRÓFONO GENERAL ÚNICO -->
+            <div class="strip">
+                <h3>Micrófono</h3>
+                <div style="height: 17px;"></div>
+                <div class="trim-container">
+                    <span>TRIM</span>
+                    <input type="range" id="trim-mic1" class="trim-knob" min="0" max="2" step="0.05" value="1" oninput="updateTrims()">
+                </div>
+                <button class="btn-pfl" id="pfl-mic1" onclick="togglePFL('mic1')">CUE</button>
+                <div class="fader-group">
+                    <canvas class="vu-meter" id="vu-mic1" width="10" height="150"></canvas>
+                    <input type="range" id="v-mic1" class="fader" min="0" max="2" step="0.01" value="0.8" oninput="updateGains()">
+                </div>
+                <button class="btn-state active" id="b-mic1" onclick="toggleMic()">ON AIR</button>
+                <button class="btn-duck" id="b-duck1" onclick="toggleDucking()">DUCKING OFF</button>
+            </div>
+
+            <!-- MOVIL 1 -->
+            <div class="strip">
+                <h3>Móvil 1</h3>
+                <input type="text" class="mov-name-input" placeholder="Nombre...">
+                <div id="m1-stat" style="font-size: 0.55rem; color: gray;">OFFLINE</div>
+                <div class="trim-container">
+                    <span>TRIM</span>
+                    <input type="range" id="trim-mov1" class="trim-knob" min="0" max="2" step="0.05" value="1" oninput="updateTrims()">
+                </div>
+                <button class="btn-pfl" id="pfl-mov1" onclick="togglePFL('mov1')">CUE</button>
+                <div class="fader-group">
+                    <canvas class="vu-meter" id="vu-mov1" width="10" height="150"></canvas>
+                    <input type="range" id="v-mov1" class="fader" min="0" max="1.5" step="0.01" value="0.8" oninput="updateGains()">
+                </div>
+                <button class="btn-state active" id="b-mov1" onclick="toggleMov(1)">ON AIR</button>
+                <audio id="remote-audio-1" autoplay hidden muted></audio>
+            </div>
+
+            <!-- MOVIL 2 -->
+            <div class="strip">
+                <h3>Móvil 2</h3>
+                <input type="text" class="mov-name-input" placeholder="Nombre...">
+                <div id="m2-stat" style="font-size: 0.55rem; color: gray;">OFFLINE</div>
+                <div class="trim-container">
+                    <span>TRIM</span>
+                    <input type="range" id="trim-mov2" class="trim-knob" min="0" max="2" step="0.05" value="1" oninput="updateTrims()">
+                </div>
+                <button class="btn-pfl" id="pfl-mov2" onclick="togglePFL('mov2')">CUE</button>
+                <div class="fader-group">
+                    <canvas class="vu-meter" id="vu-mov2" width="10" height="150"></canvas>
+                    <input type="range" id="v-mov2" class="fader" min="0" max="1.5" step="0.01" value="0.8" oninput="updateGains()">
+                </div>
+                <button class="btn-state active" id="b-mov2" onclick="toggleMov(2)">ON AIR</button>
+                <audio id="remote-audio-2" autoplay hidden muted></audio>
+            </div>
+
+            <!-- MOVIL 3 -->
+            <div class="strip">
+                <h3>Móvil 3</h3>
+                <input type="text" class="mov-name-input" placeholder="Nombre...">
+                <div id="m3-stat" style="font-size: 0.55rem; color: gray;">OFFLINE</div>
+                <div class="trim-container">
+                    <span>TRIM</span>
+                    <input type="range" id="trim-mov3" class="trim-knob" min="0" max="2" step="0.05" value="1" oninput="updateTrims()">
+                </div>
+                <button class="btn-pfl" id="pfl-mov3" onclick="togglePFL('mov3')">CUE</button>
+                <div class="fader-group">
+                    <canvas class="vu-meter" id="vu-mov3" width="10" height="150"></canvas>
+                    <input type="range" id="v-mov3" class="fader" min="0" max="1.5" step="0.01" value="0.8" oninput="updateGains()">
+                </div>
+                <button class="btn-state active" id="b-mov3" onclick="toggleMov(3)">ON AIR</button>
+                <audio id="remote-audio-3" autoplay hidden muted></audio>
+            </div>
+
+            <!-- MOVIL 4 -->
+            <div class="strip">
+                <h3>Móvil 4</h3>
+                <input type="text" class="mov-name-input" placeholder="Nombre...">
+                <div id="m4-stat" style="font-size: 0.55rem; color: gray;">OFFLINE</div>
+                <div class="trim-container">
+                    <span>TRIM</span>
+                    <input type="range" id="trim-mov4" class="trim-knob" min="0" max="2" step="0.05" value="1" oninput="updateTrims()">
+                </div>
+                <button class="btn-pfl" id="pfl-mov4" onclick="togglePFL('mov4')">CUE</button>
+                <div class="fader-group">
+                    <canvas class="vu-meter" id="vu-mov4" width="10" height="150"></canvas>
+                    <input type="range" id="v-mov4" class="fader" min="0" max="1.5" step="0.01" value="0.8" oninput="updateGains()">
+                </div>
+                <button class="btn-state active" id="b-mov4" onclick="toggleMov(4)">ON AIR</button>
+                <audio id="remote-audio-4" autoplay hidden muted></audio>
+            </div>
+
+            <!-- DECK A -->
+            <div class="strip" style="border-color: #00b3ff;">
+                <h3>Deck A</h3>
+                <input type="text" id="label-deck-A" class="mov-name-input" placeholder="Nombre...">
+                <div class="trim-container">
+                    <span>TRIM</span>
+                    <input type="range" id="trim-da" class="trim-knob" min="0" max="2" step="0.05" value="1" oninput="updateTrims()">
+                </div>
+                <button class="btn-pfl" id="pfl-da" onclick="togglePFL('da')">CUE</button>
+                <div class="fader-group">
+                    <canvas class="vu-meter" id="vu-da" width="10" height="150"></canvas>
+                    <input type="range" id="v-da" class="fader" min="0" max="1" step="0.01" value="0.8" oninput="updateGains()">
+                </div>
+                
+                <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                    <button class="btn" onclick="document.getElementById('fA').click()" style="flex: 1; padding: 4px; font-size: 0.65rem;"><i class="fas fa-folder-open"></i> ARCHIVO</button>
+                    <input type="file" id="fA" accept="audio/*,video/*" hidden onchange="loadD('A',this)">
+                </div>
+                <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                    <input type="url" id="url-live-A" class="config-input" placeholder="URL Directo..." style="font-size: 0.6rem; padding: 4px; margin: 0; flex: 1;" onkeydown="if(event.key==='Enter') loadUrl('A','live')">
+                    <button class="btn" onclick="loadUrl('A', 'live')" title="Cargar Stream en Directo" style="padding: 4px 8px; color: var(--danger);"><i class="fas fa-satellite-dish"></i></button>
+                </div>
+                <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                    <input type="url" id="url-vod-A" class="config-input" placeholder="URL Diferido (Seekable)..." style="font-size: 0.6rem; padding: 4px; margin: 0; flex: 1;" onkeydown="if(event.key==='Enter') loadUrl('A','vod')">
+                    <button class="btn" onclick="loadUrl('A', 'vod')" title="Cargar Audio Diferido" style="padding: 4px 8px; color: var(--accent);"><i class="fas fa-link"></i></button>
+                </div>
+                
+                <div style="display: flex; gap: 4px;">
+                    <button class="btn" id="pA" onclick="playDeck('A')" style="flex: 1; padding: 6px;"><i class="fas fa-play"></i></button>
+                    <button class="btn btn-loop active" id="lA" onclick="toggleLoop('A')" style="flex: 1; padding: 6px;"><i class="fas fa-repeat"></i></button>
+                </div>
+                <div class="deck-timer-container"><span id="time-curr-A">00:00:00</span><span id="time-tot-A">00:00:00</span></div>
+                <input type="range" class="seek-bar" id="seek-A" min="0" max="100" value="0" step="0.1"
+                       onpointerdown="startSeekDrag('A')" onpointerup="endSeekDrag('A')"
+                       oninput="previewSeekDeck('A')" onchange="commitSeekDeck('A')">
+                <audio id="audA" crossorigin="anonymous" preload="auto" loop></audio>
+            </div>
+
+            <!-- DECK B -->
+            <div class="strip" style="border-color: #00b3ff;">
+                <h3>Deck B</h3>
+                <input type="text" id="label-deck-B" class="mov-name-input" placeholder="Nombre...">
+                <div class="trim-container">
+                    <span>TRIM</span>
+                    <input type="range" id="trim-db" class="trim-knob" min="0" max="2" step="0.05" value="1" oninput="updateTrims()">
+                </div>
+                <button class="btn-pfl" id="pfl-db" onclick="togglePFL('db')">CUE</button>
+                <div class="fader-group">
+                    <canvas class="vu-meter" id="vu-db" width="10" height="150"></canvas>
+                    <input type="range" id="v-db" class="fader" min="0" max="1" step="0.01" value="0.8" oninput="updateGains()">
+                </div>
+                
+                <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                    <button class="btn" onclick="document.getElementById('fB').click()" style="flex: 1; padding: 4px; font-size: 0.65rem;"><i class="fas fa-folder-open"></i> ARCHIVO</button>
+                    <input type="file" id="fB" accept="audio/*,video/*" hidden onchange="loadD('B',this)">
+                </div>
+                <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                    <input type="url" id="url-live-B" class="config-input" placeholder="URL Directo..." style="font-size: 0.6rem; padding: 4px; margin: 0; flex: 1;" onkeydown="if(event.key==='Enter') loadUrl('B','live')">
+                    <button class="btn" onclick="loadUrl('B', 'live')" title="Cargar Stream en Directo" style="padding: 4px 8px; color: var(--danger);"><i class="fas fa-satellite-dish"></i></button>
+                </div>
+                <div style="display: flex; gap: 4px; margin-bottom: 4px;">
+                    <input type="url" id="url-vod-B" class="config-input" placeholder="URL Diferido (Seekable)..." style="font-size: 0.6rem; padding: 4px; margin: 0; flex: 1;" onkeydown="if(event.key==='Enter') loadUrl('B','vod')">
+                    <button class="btn" onclick="loadUrl('B', 'vod')" title="Cargar Audio Diferido" style="padding: 4px 8px; color: var(--accent);"><i class="fas fa-link"></i></button>
+                </div>
+
+                <div style="display: flex; gap: 4px;">
+                    <button class="btn" id="pB" onclick="playDeck('B')" style="flex: 1; padding: 6px;"><i class="fas fa-play"></i></button>
+                    <button class="btn btn-loop active" id="lB" onclick="toggleLoop('B')" style="flex: 1; padding: 6px;"><i class="fas fa-repeat"></i></button>
+                </div>
+                <div class="deck-timer-container"><span id="time-curr-B">00:00:00</span><span id="time-tot-B">00:00:00</span></div>
+                <input type="range" class="seek-bar" id="seek-B" min="0" max="100" value="0" step="0.1"
+                       onpointerdown="startSeekDrag('B')" onpointerup="endSeekDrag('B')"
+                       oninput="previewSeekDeck('B')" onchange="commitSeekDeck('B')">
+                <audio id="audB" crossorigin="anonymous" preload="auto" loop></audio>
+            </div>
+
+            <!-- MASTER Y VISUALIZADOR PRINCIPAL -->
+            <div class="strip" style="border-color: var(--accent); min-width: 140px;">
+                <h3>Master Out</h3>
+                <div style="font-size:0.55rem; margin-top:2px; margin-bottom:10px; color:var(--accent); font-weight:bold; letter-spacing:1px;">LIMITADOR ACTIVO<br>PROTECCIÓN 0dBFS</div>
+                
+                <canvas id="cv-master-large" width="120" height="50" style="width: 100%; height: 50px; background: #000; border-radius: 4px; border: 1px solid #222; margin-bottom: 10px;"></canvas>
+                
+                <div class="fader-group" style="height: 120px;">
+                    <canvas class="vu-meter" id="vu-mas" width="10" height="120"></canvas>
+                    <input type="range" id="v-mas" class="fader" min="0" max="1" step="0.01" value="0.9" oninput="updateGains()">
+                </div>
+            </div>
+            
+            <!-- CROSSFADER (Click en A o B realiza fundido suave; doble click centra) -->
+            <div class="crossfader-container">
+                <span onclick="smoothCrossfadeTo(0)" title="Fundido suave hacia Deck A">A</span>
+                <input type="range" id="cf-slider" class="cf-slider" min="0" max="100" value="50" oninput="cancelManualFade(); updateGains()" ondblclick="smoothCrossfadeTo(50)" title="Doble clic para centrar (50/50)">
+                <span onclick="smoothCrossfadeTo(100)" title="Fundido suave hacia Deck B">B</span>
+            </div>
+        </div>
+
+        <!-- PANELES DE CONTROL INFERIORES -->
+        <div class="bottom-panels">
+            
+            <!-- 1. PLAYLIST RAPIDA -->
+            <div class="sub-panel">
+                <h3><i class="fas fa-list-ol"></i> Playlist Rápida</h3>
+                <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+                    <div class="playlist-upload-btn" onclick="document.getElementById('pl-upload').click()">
+                        <i class="fas fa-plus"></i> Añadir pistas
+                    </div>
+                    <button class="btn btn-duck" id="btn-autoplay" onclick="toggleAutoPlay()" style="margin-top: 0; flex: 1;">AUTO: OFF</button>
+                </div>
+                <input type="text" id="pl-search" class="config-input" placeholder="Buscar pista en lista..." oninput="updatePlaylistUI()" style="font-size: 0.7rem; padding: 5px 8px; margin-bottom: 6px;">
+                <input type="file" id="pl-upload" hidden multiple accept="audio/*,video/*" onchange="handlePlaylistUpload(this)">
+                <ul class="playlist-list" id="pl-list">
+                    <li style="padding:10px; color:#555; text-align:center; font-style:italic; font-size: 0.75rem;" id="pl-empty">Lista vacía</li>
+                </ul>
+                <div class="auto-queue-info">
+                    <span id="pl-upnext">Up next: --</span>
+                    <span id="pl-total">Duración: 00:00:00</span>
+                </div>
+            </div>
+
+            <!-- 2. MATRIZ DE PROCESAMIENTO -->
+            <div class="sub-panel">
+                <h3><i class="fas fa-sliders-h"></i> Controles de Calidad y Procesamiento</h3>
+                <div class="matrix-container">
+                    <div class="matrix-row">
+                        <label>Ancho de Banda</label>
+                        <select id="mx-bw" onchange="updateMatrix()">
+                            <option value="minimo">Banda Mínima Extrema (1 kHz)</option>
+                            <option value="morse">Impulsos Morse (800 Hz)</option>
+                            <option value="sub">Subtelefónico (500 - 1 kHz)</option>
+                            <option value="tel">Telefónico (300 Hz - 3.4 kHz)</option>
+                            <option value="am">Onda Media AM (9 kHz)</option>
+                            <option value="am-hq">Onda Media HQ (10 kHz)</option>
+                            <option value="fm">Calidad FM (15 kHz)</option>
+                            <option value="fm-hq">Calidad FM Alta (18 kHz)</option>
+                            <option value="uhd">Ultra HD (20 kHz)</option>
+                            <option value="super" selected>Super Ultra HD (Bypass)</option>
+                        </select>
+                    </div>
+                    <div class="matrix-row">
+                        <label>Modos de Salida</label>
+                        <select id="mx-out" onchange="updateMatrix()">
+                            <option value="mono">Mono Real (Mayor Alcance)</option>
+                            <option value="monosum">Mono Sumado</option>
+                            <option value="monol">Mono Izquierdo</option>
+                            <option value="monor">Mono Derecho</option>
+                            <option value="dualmono">Dual Mono Split</option>
+                            <option value="stereo" selected>Estéreo Real (2.0)</option>
+                            <option value="inv">Fase Hermetria / Invertida</option>
+                        </select>
+                    </div>
+                    <div class="matrix-row">
+                        <label>Fading de Oscilación</label>
+                        <select id="mx-wobble" onchange="updateMatrix()">
+                            <option value="0" selected>Señal Estable</option>
+                            <option value="0.2">Ligera Oscilación</option>
+                            <option value="0.5">Fading Notable</option>
+                            <option value="0.9">Inestabilidad Extrema</option>
+                        </select>
+                    </div>
+                    <div class="matrix-row">
+                        <label>Bitrate de Salida</label>
+                        <select id="mx-bitrate" onchange="updateLiveBitrate()">
+                            <option value="9">9 kbps</option>
+                            <option value="16">16 kbps</option>
+                            <option value="32">32 kbps</option>
+                            <option value="64">64 kbps</option>
+                            <option value="96">96 kbps</option>
+                            <option value="129" selected>129 kbps (Estándar)</option>
+                            <option value="256">256 kbps</option>
+                            <option value="512">512 kbps</option>
+                        </select>
+                    </div>
+                    
+                    <div class="matrix-row">
+                        <label>Ecualizador 3 Bandas</label>
+                        <div class="matrix-slider-group">
+                            <span style="font-size:0.55rem; color:#888; width: 25px;">LOW</span>
+                            <input type="range" id="mx-bass" min="-15" max="15" step="1" value="0" oninput="updateMatrix()">
+                            <span id="mx-bass-val" class="matrix-val">0dB</span>
+                        </div>
+                        <div class="matrix-slider-group" style="margin-top: 4px;">
+                            <span style="font-size:0.55rem; color:#888; width: 25px;">MID</span>
+                            <input type="range" id="mx-mid" min="-15" max="15" step="1" value="0" oninput="updateMatrix()">
+                            <span id="mx-mid-val" class="matrix-val">0dB</span>
+                        </div>
+                        <div class="matrix-slider-group" style="margin-top: 4px;">
+                            <span style="font-size:0.55rem; color:#888; width: 25px;">HIGH</span>
+                            <input type="range" id="mx-treble" min="-15" max="15" step="1" value="0" oninput="updateMatrix()">
+                            <span id="mx-treble-val" class="matrix-val">0dB</span>
+                        </div>
+                    </div>
+                    <div class="matrix-row">
+                        <label>Compresor / Limitador</label>
+                        <div class="matrix-slider-group">
+                            <span style="font-size:0.55rem; color:#888; width: 35px;">THRES</span>
+                            <input type="range" id="mx-lim-thres" min="-24" max="0" step="1" value="-2" oninput="updateMatrix()">
+                            <span id="mx-lim-thres-val" class="matrix-val">-2dB</span>
+                        </div>
+                        <div class="matrix-slider-group" style="margin-top: 4px;">
+                            <span style="font-size:0.55rem; color:#888; width: 35px;">RATIO</span>
+                            <input type="range" id="mx-lim-ratio" min="1" max="20" step="1" value="10" oninput="updateMatrix()">
+                            <span id="mx-lim-ratio-val" class="matrix-val">10:1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LATERAL: CONTROLES DE EMISIÓN -->
+    <div class="sidebar">
+        <div class="mixer" style="grid-template-columns: 1fr; gap: 8px;">
+            <h3>📡 Transmisión Redundante</h3>
+            <button class="btn btn-live" id="b-live" onclick="toggleLive()">CONECTAR ANTENA</button>
+            <button class="btn btn-init-system" id="btn-init-private" onclick="initPrivateServer()">INICIAR SISTEMA (SERVIDOR PRIVADO)</button>
+            <button class="btn-refresh-conn" id="btn-refresh-links" onclick="refreshAllConnections(true)" title="Refresca las señales Pública y Privada manteniendo las conexiones de audio activas sin recargar la página">
+                <i class="fas fa-sync-alt" id="refresh-icon"></i> <span id="refresh-label">REFRESCAR CONEXIONES</span>
+            </button>
+            <hr style="width:100%; border:0; border-top:1px solid #333; margin: 5px 0;">
+            
+            <h3>🔴 Grabación</h3>
+            <button class="btn" onclick="rec('master')" id="r-mas" style="padding:8px;">REC MÁSTER</button>
+            <button class="btn" onclick="rec('micmov')" id="r-micmov" style="margin-top:4px; padding:8px;">REC VOCES</button>
+            
+            <div class="timers">
+                <div id="t-live" class="t-row">📡 Antena: 00:00:00</div>
+                <div id="t-master" class="t-row">🔴 Máster: 00:00:00</div>
+                <div id="t-micmov" class="t-row">🔴 Voz: 00:00:00</div>
+            </div>
+            
+            <hr style="width:100%; border:0; border-top:1px solid #333; margin: 10px 0;">
+            <h3><i class="fas fa-edit"></i> Notas de Emisión</h3>
+            <input type="text" id="rec-filename" class="config-input" placeholder="Nombre base grabación" oninput="saveStudioNotes()">
+            <textarea id="studio-notes" class="notes-area" placeholder="Escaleta, reportes, avisos de emergencia..." oninput="saveStudioNotes()"></textarea>
+
+            <hr style="width:100%; border:0; border-top:1px solid #333; margin: 10px 0;">
+            <h3>🔔 Utilidades</h3>
+            <button class="btn btn-duck active" id="b-pips" onclick="togglePips()" style="width:100%; font-size:0.75rem; padding:8px;">SEÑALES HORARIAS: ON</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // VARIABLES DEL MOTOR DE AUDIO Y CONEXIONES REDUNDANTES
+    // =========================================================================
+    const PUBLIC_HOST_ID = 'maitino-studio-host';
+    const PRIVATE_HOST_ID = 'maitino-studio-host-v2';
+    const PRIVATE_SERVER_HOST = 'maitino-peer-server.onrender.com';
+
+    const ICE_CONFIG = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
+    };
+
+    let audioCtx, masterGain, musicBus, duckingGain, liveGain, liveDest, analyzer, limiter;
+    let monitorMasterGain, voiceDuckBus, voiceDuckAnalyzer;
+    let mic1Gain, mic1Comp, mic1Trim, mic1PFL, micStream = null, micReady = false;
+    let movGains = [], movTrims = [], movPFLs = [], movSources = [null, null, null, null, null];
+    let dAGain, dBGain, dATrim, dBTrim, dAPFL, dBPFL;
+    let masterDest, micMovDest, pflDest;
+    let deckBlobUrls = { A: null, B: null };
+
+    // Nodos de Matriz
+    let eqBassNode, eqMidNode, eqTrebleNode, bwHpNode, bwFilterNode, outMerger, outSplitter;
+    let monoSumGain, invPhaseGain;
+    let wobbleOsc, wobbleGain, wobbleDepth;
+
+    // Analizadores VU individuales y buffers preasignados (evita tirones de memoria en emisiones largas)
+    let anMic1, anDA, anDB, anMaster;
+    let anMov = [];
+    let vuFloatBuf = null, specUintBuf = null, duckFloatBuf = null;
+
+    // Doble Conectividad PeerJS (Pública + Privada)
+    let peerPublic = null;
+    let peerPrivate = null;
+    let publicServerInit = false;
+    let privateServerInit = false;
+    let isInit = false, isInitializing = false, isDucking = false, isBroadcasting = false;
+
+    let activeListenerCalls = {}; // Todas las llamadas activas a oyentes (públicas y privadas)
+    let activeDataConns = {};     // Conexiones de datos (compatibilidad check_live)
+    let activeMovCalls = [false, false, false, false, false];
+    let activeMovCallObjs = [null, null, null, null, null];
+    let studioWakeLock = null;
+
+    // Estados lógicos de canales (Inician ABIERTOS / ON AIR por defecto)
+    let mMicMuted = false;
+    let mMuted = [false, false, false, false, false];
+    let pflActive = { mic1: false, mov1: false, mov2: false, mov3: false, mov4: false, da: false, db: false };
+
+    // Grabación / Timers
+    let recorders = {}, chunks = { master: [], micmov: [] };
+    let startTimes = { live: 0, master: 0, micmov: 0 };
+    let intervals = { live: null, master: null, micmov: null };
+
+    // Cronómetros
+    let swInterval = null, swStartTime = 0, swElapsedTime = 0;
+    let cdInterval = null, cdTimeLeft = 300, cdPaused = false;
+
+    // Playlist, Búsquedas (Seek) y Fundidos (Crossfade / AutoDJ)
+    let isAutoPlay = false, playlistItems = [], currentAutoId = null, nextPlId = 1;
+    let deckModes = { A: 'file', B: 'file' };
+    let isSeeking = { A: false, B: false };
+    let crossfadingInProgress = false;
+    let manualFadeInterval = null;
+    let activeAutoDeck = 'A';
+
+    // Señales Horarias GTS
+    let pipsEnabled = true, lastPipSec = -1;
+
+    // =========================================================================
+    // PERSISTENCIA DE NOTAS Y WAKE LOCK (EMISIONES DE VARIAS HORAS)
+    // =========================================================================
+    function loadStudioNotes() {
+        try {
+            const savedName = localStorage.getItem('maitino_rec_prefix');
+            const savedNotes = localStorage.getItem('maitino_studio_notes');
+            if (savedName !== null) document.getElementById('rec-filename').value = savedName;
+            if (savedNotes !== null) document.getElementById('studio-notes').value = savedNotes;
+        } catch (e) {}
+    }
+
+    function saveStudioNotes() {
+        try {
+            localStorage.setItem('maitino_rec_prefix', document.getElementById('rec-filename').value);
+            localStorage.setItem('maitino_studio_notes', document.getElementById('studio-notes').value);
+        } catch (e) {}
+    }
+    loadStudioNotes();
+
+    async function requestStudioWakeLock() {
+        if ('wakeLock' in navigator && !studioWakeLock) {
+            try {
+                studioWakeLock = await navigator.wakeLock.request('screen');
+                studioWakeLock.addEventListener('release', () => { studioWakeLock = null; });
+            } catch (e) {}
+        }
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && (isBroadcasting || privateServerInit || publicServerInit)) {
+            requestStudioWakeLock();
+        }
+    });
+
+    // =========================================================================
+    // CLIMA ELCHE (OPEN-METEO)
+    // =========================================================================
+    async function fetchWeather() {
+        try {
+            const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=38.2669&longitude=-0.6984&current_weather=true');
+            const data = await res.json();
+            const temp = Math.round(data.current_weather.temperature);
+            const code = data.current_weather.weathercode;
+            const isDay = data.current_weather.is_day;
+
+            document.getElementById('wx-temp').innerText = temp + '°C';
+
+            let desc = 'Despejado';
+            let icon = isDay === 0 ? 'fa-moon' : 'fa-sun';
+            if (code === 1 || code === 2) { desc = 'P. Nublado'; icon = isDay === 0 ? 'fa-cloud-moon' : 'fa-cloud-sun'; }
+            else if (code === 3) { desc = 'Nublado'; icon = 'fa-cloud'; }
+            else if (code >= 45 && code <= 48) { desc = 'Niebla'; icon = 'fa-smog'; }
+            else if (code >= 51 && code <= 67) { desc = 'Llovizna'; icon = 'fa-cloud-rain'; }
+            else if (code >= 71 && code <= 77) { desc = 'Nieve'; icon = 'fa-snowflake'; }
+            else if (code >= 80 && code <= 82) { desc = 'Lluvia'; icon = 'fa-cloud-showers-heavy'; }
+            else if (code >= 95 && code <= 99) { desc = 'Tormenta'; icon = 'fa-bolt'; }
+
+            document.getElementById('wx-desc').innerText = desc;
+            document.getElementById('wx-icon').className = 'fas ' + icon;
+        } catch (e) {
+            document.getElementById('wx-temp').innerText = 'N/A';
+            document.getElementById('wx-desc').innerText = 'Error red';
+            document.getElementById('wx-icon').className = 'fas fa-exclamation-triangle';
+        }
+    }
+    fetchWeather();
+    setInterval(fetchWeather, 900000);
+
+    // =========================================================================
+    // CRONÓMETROS Y CUENTA ATRÁS (CON PAUSA / CONTINUAR)
+    // =========================================================================
+    function formatSwMs(ms) {
+        let hrs = Math.floor(ms / 3600000);
+        let min = Math.floor((ms % 3600000) / 60000);
+        let sec = Math.floor((ms % 60000) / 1000);
+        let milli = Math.floor((ms % 1000) / 10);
+        return `${String(hrs).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(milli).padStart(2, '0')}`;
+    }
+
+    function startSw() {
+        if (!swInterval) {
+            swStartTime = Date.now() - swElapsedTime;
+            swInterval = setInterval(() => {
+                swElapsedTime = Date.now() - swStartTime;
+                document.getElementById('stopwatch').innerText = formatSwMs(swElapsedTime);
+            }, 30);
+        }
+    }
+    function pauseSw() { clearInterval(swInterval); swInterval = null; }
+    function resetSw() { pauseSw(); swElapsedTime = 0; document.getElementById('stopwatch').innerText = "00:00:00.00"; }
+
+    function getCdInputsSeconds() {
+        let h = Math.max(0, parseInt(document.getElementById('cd-hrs').value, 10) || 0);
+        let m = Math.max(0, parseInt(document.getElementById('cd-min').value, 10) || 0);
+        let s = Math.max(0, parseInt(document.getElementById('cd-sec').value, 10) || 0);
+        return (h * 3600) + (m * 60) + s;
+    }
+
+    function updateCdDisplay() {
+        let h = Math.floor(cdTimeLeft / 3600);
+        let m = Math.floor((cdTimeLeft % 3600) / 60);
+        let s = cdTimeLeft % 60;
+        document.getElementById('countdown').innerText = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function onCdInputChange() {
+        if (!cdInterval) {
+            cdPaused = false;
+            cdTimeLeft = getCdInputsSeconds();
+            updateCdDisplay();
+        }
+    }
+
+    function startCd() {
+        const playBtn = document.getElementById('btn-cd-play');
+        const cdEl = document.getElementById('countdown');
+        cdEl.style.color = 'var(--warning)';
+
+        // Si está corriendo, pausa la cuenta atrás sin perder el progreso
+        if (cdInterval) {
+            clearInterval(cdInterval);
+            cdInterval = null;
+            cdPaused = true;
+            playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            return;
+        }
+
+        if (!cdPaused || cdTimeLeft <= 0) {
+            cdTimeLeft = getCdInputsSeconds();
+        }
+        if (cdTimeLeft <= 0) return;
+
+        cdPaused = false;
+        updateCdDisplay();
+        playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+
+        cdInterval = setInterval(() => {
+            if (cdTimeLeft > 0) {
+                cdTimeLeft--;
+                updateCdDisplay();
+            }
+            if (cdTimeLeft <= 0) {
+                clearInterval(cdInterval);
+                cdInterval = null;
+                cdPaused = false;
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                cdEl.innerText = "00:00:00";
+                cdEl.style.color = 'var(--danger)';
+                setTimeout(() => { cdEl.style.color = 'var(--warning)'; }, 2500);
+            }
+        }, 1000);
+    }
+
+    function resetCd() {
+        if (cdInterval) clearInterval(cdInterval);
+        cdInterval = null;
+        cdPaused = false;
+        document.getElementById('btn-cd-play').innerHTML = '<i class="fas fa-play"></i>';
+        document.getElementById('countdown').style.color = 'var(--warning)';
+        cdTimeLeft = getCdInputsSeconds();
+        updateCdDisplay();
+    }
+
+    // =========================================================================
+    // RELOJES PRINCIPALES Y PIPS HORARIOS GTS
+    // =========================================================================
+    function updateClocks() {
+        const now = new Date();
+        const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('main-date-local').innerText = new Intl.DateTimeFormat('es-ES', options).format(now);
+
+        const optsLocal = { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        document.getElementById('local-time').innerText = new Intl.DateTimeFormat('es-ES', optsLocal).format(now);
+
+        const hUTC = String(now.getUTCHours()).padStart(2, '0');
+        const mUTC = String(now.getUTCMinutes()).padStart(2, '0');
+        document.getElementById('utc-time').innerText = `${hUTC}:${mUTC}`;
+
+        checkPipsGTS(now);
+    }
+    updateClocks();
+    setInterval(updateClocks, 200);
+
+    function formatTimeNoMs(ms) {
+        if (ms < 0) ms = 0;
+        let hrs = Math.floor(ms / 3600000);
+        let min = Math.floor((ms % 3600000) / 60000);
+        let sec = Math.floor((ms % 60000) / 1000);
+        return `${String(hrs).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function togglePips() {
+        pipsEnabled = !pipsEnabled;
+        const b = document.getElementById('b-pips');
+        b.innerText = pipsEnabled ? "SEÑALES HORARIAS: ON" : "SEÑALES HORARIAS: OFF";
+        b.classList.toggle('active', pipsEnabled);
+    }
+
+    function playPip(type) {
+        if (!audioCtx || !pipsEnabled || audioCtx.state === 'suspended') return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 1000;
+
+        // Conexión del PIP SOLO a la salida de monitoreo local (NO se emite, NO se graba)
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        let currentMasterVol = parseFloat(document.getElementById('v-mas').value) || 0.9;
+        let targetVol = 0.6 * currentMasterVol;
+
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(targetVol, now + 0.01);
+        const duration = type === 'long' ? 0.5 : 0.1;
+        gain.gain.setValueAtTime(targetVol, now + duration - 0.01);
+        gain.gain.linearRampToValueAtTime(0, now + duration);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    function checkPipsGTS(now) {
+        if (!pipsEnabled || !audioCtx || audioCtx.state === 'suspended') return;
+        const m = now.getMinutes(), s = now.getSeconds();
+
+        if (m === 59 && s >= 55 && s <= 59 && lastPipSec !== s) {
+            lastPipSec = s;
+            playPip('short');
+        } else if (m === 0 && s === 0 && lastPipSec !== s) {
+            lastPipSec = s;
+            playPip('long');
+        } else if (s > 0 && s < 55) {
+            lastPipSec = -1;
+        }
+    }
+
+    function formatMinSec(seconds) {
+        if (isNaN(seconds) || !isFinite(seconds) || seconds < 0) return "00:00:00";
+        let h = Math.floor(seconds / 3600);
+        let m = Math.floor((seconds % 3600) / 60);
+        let s = Math.floor(seconds % 60);
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // DECKS A Y B: REPRODUCCIÓN, LOOP Y BÚSQUEDA PRECISA (SEEK)
+    // =========================================================================
+    function syncDeckPlayButton(id) {
+        const aud = document.getElementById('aud' + id);
+        const btn = document.getElementById('p' + id);
+        if (!aud || !btn) return;
+        if (!aud.paused && !aud.ended) {
+            btn.innerHTML = '<i class="fas fa-pause"></i>';
+            btn.style.color = '#00ffaa';
+        } else {
+            btn.innerHTML = '<i class="fas fa-play"></i>';
+            btn.style.color = '#fff';
+        }
+    }
+
+    function setDeckVisualMode(id, mode) {
+        deckModes[id] = mode;
+        const seekBar = document.getElementById('seek-' + id);
+        const tot = document.getElementById('time-tot-' + id);
+        const curr = document.getElementById('time-curr-' + id);
+        const isLive = (mode === 'url-live');
+
+        seekBar.disabled = isLive;
+        seekBar.style.opacity = isLive ? '0.3' : '1';
+        if (isLive) {
+            tot.innerText = "DIRECTO";
+            curr.innerText = "00:00:00";
+            seekBar.value = 0;
+        } else if (mode === 'url-vod') {
+            tot.innerText = "DIFERIDO";
+        } else {
+            tot.innerText = "00:00:00";
+        }
+    }
+
+    ['A', 'B'].forEach(id => {
+        const aud = document.getElementById('aud' + id);
+
+        aud.addEventListener('play', () => syncDeckPlayButton(id));
+        aud.addEventListener('pause', () => syncDeckPlayButton(id));
+        aud.addEventListener('ended', () => {
+            syncDeckPlayButton(id);
+            if (isAutoPlay && deckModes[id] !== 'url-live' && !aud.loop && !crossfadingInProgress) {
+                playNextInAuto(id);
+            }
+        });
+
+        aud.addEventListener('loadedmetadata', () => {
+            if (deckModes[id] !== 'url-live' && isFinite(aud.duration) && aud.duration > 0) {
+                document.getElementById('time-tot-' + id).innerText = formatMinSec(aud.duration);
+                document.getElementById('seek-' + id).max = aud.duration;
+            }
+        });
+
+        aud.addEventListener('durationchange', () => {
+            if (deckModes[id] !== 'url-live' && isFinite(aud.duration) && aud.duration > 0) {
+                document.getElementById('time-tot-' + id).innerText = formatMinSec(aud.duration);
+                document.getElementById('seek-' + id).max = aud.duration;
+            }
+        });
+
+        aud.addEventListener('timeupdate', () => {
+            if (deckModes[id] === 'url-live') {
+                if (!aud.paused) document.getElementById('time-curr-' + id).innerText = "ON AIR";
+                return;
+            }
+
+            if (isFinite(aud.duration) && aud.duration > 0) {
+                if (!isSeeking[id]) {
+                    document.getElementById('time-curr-' + id).innerText = formatMinSec(aud.currentTime);
+                    document.getElementById('seek-' + id).value = aud.currentTime;
+                }
+                // Fundido automático AutoDJ en los últimos 3.2 segundos si la pista está sonando y no está en LOOP manual
+                if (
+                    isAutoPlay &&
+                    !aud.paused &&
+                    !aud.loop &&
+                    !crossfadingInProgress &&
+                    aud.duration > 6 &&
+                    (aud.duration - aud.currentTime) <= 3.2
+                ) {
+                    doAutoCrossfade(id === 'A' ? 'B' : 'A');
+                }
+            } else if (!aud.paused) {
+                document.getElementById('time-curr-' + id).innerText = formatMinSec(aud.currentTime);
+            }
+        });
+
+        aud.addEventListener('error', () => {
+            syncDeckPlayButton(id);
+            if (aud.getAttribute('src')) {
+                document.getElementById('time-tot-' + id).innerText = "ERR URL";
+            }
+        });
+    });
+
+    function startSeekDrag(id) {
+        if (deckModes[id] !== 'url-live') isSeeking[id] = true;
+    }
+
+    function previewSeekDeck(id) {
+        if (deckModes[id] === 'url-live') return;
+        const seekBar = document.getElementById('seek-' + id);
+        const target = parseFloat(seekBar.value);
+        if (!isNaN(target)) {
+            document.getElementById('time-curr-' + id).innerText = formatMinSec(target);
+            // En archivos locales hacemos scrubbing en tiempo real inmediato
+            if (deckModes[id] === 'file') {
+                const aud = document.getElementById('aud' + id);
+                if (isFinite(aud.duration) && aud.duration > 0) {
+                    aud.currentTime = Math.min(target, aud.duration);
+                }
+            }
+        }
+    }
+
+    function commitSeekDeck(id) {
+        if (deckModes[id] === 'url-live') return;
+        const aud = document.getElementById('aud' + id);
+        const seekBar = document.getElementById('seek-' + id);
+        const target = parseFloat(seekBar.value);
+        if (!isNaN(target) && isFinite(aud.duration) && aud.duration > 0) {
+            try { aud.currentTime = Math.min(Math.max(0, target), aud.duration); } catch (e) {}
+        }
+        isSeeking[id] = false;
+    }
+
+    function endSeekDrag(id) {
+        commitSeekDeck(id);
+    }
+
+    async function ensureAudioContext() {
+        if (audioCtx && audioCtx.state === 'suspended') {
+            try { await audioCtx.resume(); } catch (e) {}
+        }
+    }
+
+    // =========================================================================
+    // SISTEMA WEBRTC REDUNDANTE (SERVIDOR PÚBLICO + SERVIDOR PRIVADO) Y REFRESCO
+    // =========================================================================
+    function getTargetBitrateBps() {
+        const kbps = parseInt(document.getElementById('mx-bitrate').value, 10) || 129;
+        // RFC 6716 Opus admite entre 6 kbps y 510 kbps
+        return Math.min(Math.max(kbps * 1000, 6000), 510000);
+    }
+
+    function buildBroadcastSdp(sdp) {
+        const bps = getTargetBitrateBps();
+        const outMode = document.getElementById('mx-out').value;
+        const stereoFlag = (outMode === 'mono') ? 0 : 1;
+        const opusParams = `minptime=10;useinbandfec=1;stereo=${stereoFlag};sprop-stereo=${stereoFlag};maxaveragebitrate=${bps}`;
+
+        if (/minptime=10;useinbandfec=1/.test(sdp)) {
+            return sdp.replace(/minptime=10;useinbandfec=1[^\r\n]*/g, opusParams);
+        }
+        return sdp;
+    }
+
+    function applyBitrateToCall(call) {
+        if (!call || !call.peerConnection) return;
+        const bps = getTargetBitrateBps();
+        try {
+            const senders = call.peerConnection.getSenders ? call.peerConnection.getSenders() : [];
+            senders.forEach(sender => {
+                if (sender.track && sender.track.kind === 'audio' && sender.getParameters) {
+                    const params = sender.getParameters();
+                    if (!params.encodings || params.encodings.length === 0) {
+                        params.encodings = [{}];
+                    }
+                    params.encodings[0].maxBitrate = bps;
+                    sender.setParameters(params).catch(() => {});
+                }
+            });
+        } catch (e) {}
+    }
+
+    function updateLiveBitrate() {
+        Object.values(activeListenerCalls).forEach(call => applyBitrateToCall(call));
+        for (let i = 1; i <= 4; i++) {
+            if (activeMovCallObjs[i]) applyBitrateToCall(activeMovCallObjs[i]);
+        }
+    }
+
+    function registerListenerCall(key, call) {
+        if (!call) return;
+        if (activeListenerCalls[key] && activeListenerCalls[key] !== call) {
+            try { activeListenerCalls[key].close(); } catch (e) {}
+        }
+        activeListenerCalls[key] = call;
+
+        const attachPcMonitor = () => {
+            const pc = call.peerConnection;
+            if (!pc || pc._maitinoWatched) return;
+            pc._maitinoWatched = true;
+
+            applyBitrateToCall(call);
+
+            pc.addEventListener('iceconnectionstatechange', () => {
+                const st = pc.iceConnectionState;
+                if (st === 'connected' || st === 'completed') {
+                    applyBitrateToCall(call);
+                } else if (st === 'disconnected') {
+                    // Intento de recuperación ICE sin cortar la sesión
+                    if (typeof pc.restartIce === 'function') {
+                        try { pc.restartIce(); } catch (e) {}
+                    }
+                } else if (st === 'failed' || st === 'closed') {
+                    if (activeListenerCalls[key] === call) {
+                        delete activeListenerCalls[key];
+                    }
+                }
+            });
+        };
+
+        attachPcMonitor();
+        setTimeout(attachPcMonitor, 600);
+
+        call.on('close', () => {
+            if (activeListenerCalls[key] === call) delete activeListenerCalls[key];
+        });
+        call.on('error', () => {
+            if (activeListenerCalls[key] === call) delete activeListenerCalls[key];
+        });
+    }
+
+    function releaseMobileSlot(slot, callRef) {
+        if (!slot || (callRef && activeMovCallObjs[slot] && activeMovCallObjs[slot] !== callRef)) return;
+        activeMovCalls[slot] = false;
+        activeMovCallObjs[slot] = null;
+
+        if (movSources[slot]) {
+            try { movSources[slot].disconnect(); } catch (e) {}
+            movSources[slot] = null;
+        }
+        const audioMovil = document.getElementById('remote-audio-' + slot);
+        if (audioMovil) {
+            audioMovil.srcObject = null;
+        }
+        const stat = document.getElementById('m' + slot + '-stat');
+        if (stat) {
+            stat.innerText = "OFFLINE";
+            stat.style.color = "gray";
+        }
+    }
+
+    function attachPeerStudioHandlers(peerInstance, netTag) {
+        // 1. Compatibilidad con receptores por canal de datos (check_live)
+        peerInstance.on('connection', (conn) => {
+            const connKey = `${netTag}:${conn.peer}`;
+            activeDataConns[connKey] = { conn, peerInstance, netTag };
+
+            conn.on('data', async (data) => {
+                if (data && data.command === 'check_live') {
+                    await init();
+                    const outCall = peerInstance.call(conn.peer, liveDest.stream, {
+                        sdpTransform: buildBroadcastSdp
+                    });
+                    registerListenerCall(connKey, outCall);
+                }
+            });
+
+            conn.on('close', () => { delete activeDataConns[connKey]; });
+            conn.on('error', () => { delete activeDataConns[connKey]; });
+        });
+
+        // 2. Recepción de llamadas entrantes (Receptor nuevo role:'listener' y Periodistas Móvil 1-4)
+        peerInstance.on('call', async (call) => {
+            await init();
+
+            const isListener = Boolean(call.metadata && call.metadata.role === 'listener');
+            const callKey = `${netTag}:${call.peer}`;
+
+            // Siempre enviamos el bus de antena con negociación Opus Estéreo + Bitrate elegido
+            call.answer(liveDest.stream, { sdpTransform: buildBroadcastSdp });
+
+            if (isListener) {
+                registerListenerCall(callKey, call);
+                return;
+            }
+
+            // Gestión de Unidad Móvil (1 al 4) evitando duplicación de eventos 'stream'
+            let assignedSlot = null;
+            let disconnectSlotTimer = null;
+
+            call.on('stream', (remoteStream) => {
+                if (assignedSlot === null) {
+                    const requested = call.metadata && parseInt(call.metadata.slot, 10);
+                    if (requested >= 1 && requested <= 4 && !activeMovCalls[requested]) {
+                        assignedSlot = requested;
+                    } else {
+                        for (let i = 1; i <= 4; i++) {
+                            if (!activeMovCalls[i]) {
+                                assignedSlot = i;
+                                break;
+                            }
+                        }
+                    }
+                    if (assignedSlot === null) return; // Los 4 canales móviles están ocupados
+                    activeMovCalls[assignedSlot] = true;
+                    activeMovCallObjs[assignedSlot] = call;
+                }
+
+                const audioMovil = document.getElementById('remote-audio-' + assignedSlot);
+                if (audioMovil.srcObject !== remoteStream) {
+                    audioMovil.srcObject = remoteStream;
+                    audioMovil.play().catch(() => {});
+                }
+
+                if (movSources[assignedSlot]) {
+                    try { movSources[assignedSlot].disconnect(); } catch (e) {}
+                }
+                const movSrc = audioCtx.createMediaStreamSource(remoteStream);
+                movSources[assignedSlot] = movSrc;
+                movSrc.connect(movTrims[assignedSlot]);
+
+                applyBitrateToCall(call);
+
+                const stat = document.getElementById('m' + assignedSlot + '-stat');
+                if (stat) {
+                    stat.innerText = "ONLINE";
+                    stat.style.color = "#00ffaa";
+                }
+
+                remoteStream.getAudioTracks().forEach(track => {
+                    track.onended = () => releaseMobileSlot(assignedSlot, call);
+                });
+            });
+
+            const watchMobilePc = () => {
+                const pc = call.peerConnection;
+                if (!pc || pc._maitinoMovWatched) return;
+                pc._maitinoMovWatched = true;
+                pc.addEventListener('iceconnectionstatechange', () => {
+                    const st = pc.iceConnectionState;
+                    if (st === 'connected' || st === 'completed') {
+                        if (disconnectSlotTimer) { clearTimeout(disconnectSlotTimer); disconnectSlotTimer = null; }
+                    } else if (st === 'disconnected') {
+                        if (typeof pc.restartIce === 'function') {
+                            try { pc.restartIce(); } catch (e) {}
+                        }
+                        if (!disconnectSlotTimer) {
+                            disconnectSlotTimer = setTimeout(() => releaseMobileSlot(assignedSlot, call), 12000);
+                        }
+                    } else if (st === 'failed' || st === 'closed') {
+                        if (disconnectSlotTimer) clearTimeout(disconnectSlotTimer);
+                        releaseMobileSlot(assignedSlot, call);
+                    }
+                });
+            };
+            watchMobilePc();
+            setTimeout(watchMobilePc, 500);
+
+            call.on('close', () => {
+                if (disconnectSlotTimer) clearTimeout(disconnectSlotTimer);
+                releaseMobileSlot(assignedSlot, call);
+            });
+            call.on('error', () => {
+                if (disconnectSlotTimer) clearTimeout(disconnectSlotTimer);
+                releaseMobileSlot(assignedSlot, call);
+            });
+        });
+    }
+
+    // Servidor Público (maitino-studio-host)
+    async function initPublicServer() {
+        await init();
+        if (peerPublic && !peerPublic.destroyed) {
+            if (peerPublic.disconnected) {
+                try { peerPublic.reconnect(); } catch (e) {}
+            }
+            return;
+        }
+
+        peerPublic = new Peer(PUBLIC_HOST_ID, {
+            pingInterval: 10000,
+            config: ICE_CONFIG
+        });
+
+        peerPublic.on('open', () => {
+            publicServerInit = true;
+            requestStudioWakeLock();
+        });
+
+        peerPublic.on('disconnected', () => {
+            if (peerPublic && !peerPublic.destroyed) {
+                setTimeout(() => {
+                    if (peerPublic && peerPublic.disconnected && !peerPublic.destroyed) {
+                        try { peerPublic.reconnect(); } catch (e) {}
+                    }
+                }, 1500);
+            }
+        });
+
+        peerPublic.on('error', (err) => {
+            if (err.type === 'unavailable-id') {
+                // Si quedó una sesión fantasma previa, reintentar limpiamente sin romper llamadas de peerPrivate
+                setTimeout(() => {
+                    if (peerPublic) { try { peerPublic.destroy(); } catch (e) {} peerPublic = null; }
+                    publicServerInit = false;
+                    if (isBroadcasting) initPublicServer();
+                }, 4500);
+            } else if (peerPublic && peerPublic.disconnected && !peerPublic.destroyed) {
+                setTimeout(() => { try { peerPublic.reconnect(); } catch (e) {} }, 3500);
+            }
+        });
+
+        attachPeerStudioHandlers(peerPublic, 'pub');
+    }
+
+    // Servidor Privado (maitino-studio-host-v2 en Render)
+    async function initPrivateServer() {
+        await init();
+        const btnInit = document.getElementById('btn-init-private');
+
+        // Despierta proactivamente la instancia de Render
+        fetch(`https://${PRIVATE_SERVER_HOST}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+
+        if (peerPrivate && !peerPrivate.destroyed) {
+            if (peerPrivate.disconnected) {
+                btnInit.innerText = "RECONECTANDO SERVIDOR...";
+                try { peerPrivate.reconnect(); } catch (e) {}
+            } else if (privateServerInit) {
+                btnInit.innerText = "SISTEMA INICIADO";
+                btnInit.classList.add('active');
+            }
+            return;
+        }
+
+        btnInit.innerText = "INICIANDO SISTEMA...";
+
+        peerPrivate = new Peer(PRIVATE_HOST_ID, {
+            host: PRIVATE_SERVER_HOST,
+            port: 443,
+            secure: true,
+            pingInterval: 10000,
+            config: ICE_CONFIG
+        });
+
+        peerPrivate.on('open', () => {
+            privateServerInit = true;
+            btnInit.innerText = "SISTEMA INICIADO";
+            btnInit.classList.add('active');
+            requestStudioWakeLock();
+        });
+
+        peerPrivate.on('disconnected', () => {
+            if (peerPrivate && !peerPrivate.destroyed) {
+                setTimeout(() => {
+                    if (peerPrivate && peerPrivate.disconnected && !peerPrivate.destroyed) {
+                        try { peerPrivate.reconnect(); } catch (e) {}
+                    }
+                }, 1500);
+            }
+        });
+
+        peerPrivate.on('error', (err) => {
+            console.warn("Aviso Servidor Privado:", err.type);
+            if (err.type === 'unavailable-id') {
+                btnInit.innerText = "RECUPERANDO ENLACE...";
+                setTimeout(() => {
+                    if (peerPrivate) { try { peerPrivate.destroy(); } catch (e) {} peerPrivate = null; }
+                    privateServerInit = false;
+                    initPrivateServer();
+                }, 4500);
+            } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
+                setTimeout(() => {
+                    if (peerPrivate && !peerPrivate.destroyed && peerPrivate.disconnected) {
+                        try { peerPrivate.reconnect(); } catch (e) {}
+                    }
+                }, 3500);
+            }
+        });
+
+        attachPeerStudioHandlers(peerPrivate, 'priv');
+    }
+
+    // Refresca un objeto PeerJS manteniendo intactas todas las conexiones de audio WebRTC activas
+    function refreshSinglePeerSignaling(peerObj, forceCycle) {
+        if (!peerObj || peerObj.destroyed) return false;
+        const ws = peerObj.socket && peerObj.socket._socket;
+        const wsAlive = ws && ws.readyState === 1;
+
+        if (peerObj.disconnected || !wsAlive) {
+            try {
+                if (!peerObj.disconnected) peerObj.disconnect();
+            } catch (e) {}
+            setTimeout(() => {
+                if (peerObj && !peerObj.destroyed && peerObj.disconnected) {
+                    try { peerObj.reconnect(); } catch (e) {}
+                }
+            }, 250);
+            return true;
+        }
+
+        // Enviar latido inmediato al servidor de señalización sin cerrar las llamadas P2P en curso
+        try {
+            peerObj.socket.send({ type: 'HEARTBEAT' });
+        } catch (e) {
+            try { peerObj.disconnect(); } catch (err) {}
+            setTimeout(() => {
+                if (peerObj && !peerObj.destroyed) {
+                    try { peerObj.reconnect(); } catch (err2) {}
+                }
+            }, 300);
+        }
+
+        if (forceCycle && ws && ws.bufferedAmount > 0) {
+            try { peerObj.disconnect(); } catch (e) {}
+            setTimeout(() => {
+                if (peerObj && !peerObj.destroyed && peerObj.disconnected) {
+                    try { peerObj.reconnect(); } catch (e) {}
+                }
+            }, 350);
+        }
+        return true;
+    }
+
+    // BOTÓN OBLIGATORIO: Refresca ambas conexiones (Pública y Privada) sin recargar la página ni cortar oyentes/móviles
+    async function refreshAllConnections(isManual = false) {
+        const btn = document.getElementById('btn-refresh-links');
+        const icon = document.getElementById('refresh-icon');
+        const label = document.getElementById('refresh-label');
+
+        if (isManual && btn) {
+            btn.classList.add('refreshing');
+            icon.classList.add('fa-spin');
+            label.innerText = "REFRESCANDO ENLACES...";
+        }
+
+        await init();
+        await ensureAudioContext();
+        requestStudioWakeLock();
+
+        // 1. Mantener despierto el servidor privado en Render
+        fetch(`https://${PRIVATE_SERVER_HOST}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+
+        // 2. Asegurar pistas de salida habilitadas
+        if (liveDest && liveDest.stream) {
+            liveDest.stream.getAudioTracks().forEach(t => { t.enabled = true; });
+        }
+
+        // 3. Iniciar o refrescar Servidor Público + Servidor Privado sin destruir llamadas activas
+        if (!peerPublic || peerPublic.destroyed) {
+            await initPublicServer();
+        } else {
+            refreshSinglePeerSignaling(peerPublic, isManual);
+        }
+
+        if (!peerPrivate || peerPrivate.destroyed) {
+            await initPrivateServer();
+        } else {
+            refreshSinglePeerSignaling(peerPrivate, isManual);
+        }
+
+        // 4. Estabilizar cada enlace de audio P2P activo (Oyentes y Móviles): re-sincronizar pista, ICE y bitrate
+        const liveTrack = liveDest && liveDest.stream ? liveDest.stream.getAudioTracks()[0] : null;
+        Object.keys(activeListenerCalls).forEach(key => {
+            const call = activeListenerCalls[key];
+            if (!call || !call.peerConnection) {
+                delete activeListenerCalls[key];
+                return;
+            }
+            const pc = call.peerConnection;
+            const st = pc.iceConnectionState || pc.connectionState;
+            if (st === 'closed' || st === 'failed') {
+                delete activeListenerCalls[key];
+                return;
+            }
+            if (st === 'disconnected' && typeof pc.restartIce === 'function') {
+                try { pc.restartIce(); } catch (e) {}
+            }
+            if (liveTrack && pc.getSenders) {
+                pc.getSenders().forEach(sender => {
+                    if (sender.track && sender.track.kind === 'audio' && sender.track !== liveTrack) {
+                        sender.replaceTrack(liveTrack).catch(() => {});
+                    }
+                });
+            }
+            applyBitrateToCall(call);
+        });
+
+        for (let i = 1; i <= 4; i++) {
+            const mCall = activeMovCallObjs[i];
+            if (mCall && mCall.peerConnection) {
+                const st = mCall.peerConnection.iceConnectionState;
+                if (st === 'disconnected' && typeof mCall.peerConnection.restartIce === 'function') {
+                    try { mCall.peerConnection.restartIce(); } catch (e) {}
+                }
+                applyBitrateToCall(mCall);
+            }
+        }
+
+        // 5. Re-enlazar oyentes por canal de datos que hayan perdido su stream de audio
+        Object.keys(activeDataConns).forEach(connKey => {
+            const entry = activeDataConns[connKey];
+            if (!entry || !entry.conn || !entry.conn.open) {
+                delete activeDataConns[connKey];
+                return;
+            }
+            if (!activeListenerCalls[connKey] && entry.peerInstance && !entry.peerInstance.disconnected) {
+                const outCall = entry.peerInstance.call(entry.conn.peer, liveDest.stream, {
+                    sdpTransform: buildBroadcastSdp
+                });
+                registerListenerCall(connKey, outCall);
+            }
+        });
+
+        if (isManual && btn) {
+            setTimeout(() => {
+                icon.classList.remove('fa-spin');
+                btn.classList.remove('refreshing');
+                const totalListeners = Object.keys(activeListenerCalls).length;
+                label.innerText = `ENLACES ESTABLES (${totalListeners} OY.)`;
+                setTimeout(() => {
+                    label.innerText = "REFRESCAR CONEXIONES";
+                }, 2500);
+            }, 600);
+        }
+    }
+
+    // Vigilante automático silencioso cada 12 segundos y Keep-Alive HTTP cada 40s para emisiones de horas
+    setInterval(() => {
+        if (publicServerInit || privateServerInit || isBroadcasting) {
+            refreshAllConnections(false);
+        }
+    }, 12000);
+
+    setInterval(() => {
+        if (privateServerInit || isBroadcasting) {
+            fetch(`https://${PRIVATE_SERVER_HOST}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+        }
+    }, 40000);
+
+    window.addEventListener('online', () => {
+        if (publicServerInit || privateServerInit || isBroadcasting) {
+            refreshAllConnections(true);
+        }
+    });
+
+    // Liberar los IDs inmediatamente en el servidor si se cierra la pestaña
+    window.addEventListener('beforeunload', () => {
+        if (peerPublic && !peerPublic.destroyed) { try { peerPublic.destroy(); } catch (e) {} }
+        if (peerPrivate && !peerPrivate.destroyed) { try { peerPrivate.destroy(); } catch (e) {} }
+    });
+
+    // =========================================================================
+    // MOTOR DE AUDIO BROADCAST (INICIALIZACIÓN RESILIENTE)
+    // =========================================================================
+    async function connectMicrophone() {
+        if (!audioCtx || micReady) return;
+        const bMic = document.getElementById('b-mic1');
+        try {
+            let stream1;
+            try {
+                stream1 = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        sampleRate: 48000,
+                        latency: { ideal: 0.01 },
+                        channelCount: 2
+                    }
+                });
+            } catch (constraintErr) {
+                stream1 = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+
+            micStream = stream1;
+            const mSrc1 = audioCtx.createMediaStreamSource(stream1);
+            mSrc1.connect(mic1Trim);
+            micReady = true;
+
+            bMic.classList.toggle('active', !mMicMuted);
+            bMic.classList.toggle('off', mMicMuted);
+            bMic.innerText = !mMicMuted ? "ON AIR" : "OFF AIR";
+        } catch (err) {
+            console.warn("Micrófono no disponible o permiso denegado:", err);
+            mMicMuted = true;
+            bMic.classList.remove('active');
+            bMic.classList.add('off');
+            bMic.innerText = "SIN MIC";
+        }
+    }
+
+    async function init() {
+        if (audioCtx) await ensureAudioContext();
+        if (isInit || isInitializing) return;
+        isInitializing = true;
+
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive', sampleRate: 48000 });
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+
+            masterDest = audioCtx.createMediaStreamDestination();
+            liveDest = audioCtx.createMediaStreamDestination();
+            micMovDest = audioCtx.createMediaStreamDestination();
+            pflDest = audioCtx.destination;
+
+            // Nodos de Ecualización y Ancho de Banda
+            eqBassNode = audioCtx.createBiquadFilter(); eqBassNode.type = 'lowshelf'; eqBassNode.frequency.value = 250;
+            eqMidNode = audioCtx.createBiquadFilter(); eqMidNode.type = 'peaking'; eqMidNode.frequency.value = 1000; eqMidNode.Q.value = 1.0;
+            eqTrebleNode = audioCtx.createBiquadFilter(); eqTrebleNode.type = 'highshelf'; eqTrebleNode.frequency.value = 4000;
+            bwHpNode = audioCtx.createBiquadFilter(); bwHpNode.type = 'allpass';
+            bwFilterNode = audioCtx.createBiquadFilter(); bwFilterNode.type = 'allpass';
+
+            // Oscilador de Fading calibrado sin sobrepasar 0dBFS
+            wobbleGain = audioCtx.createGain(); wobbleGain.gain.value = 1.0;
+            wobbleOsc = audioCtx.createOscillator(); wobbleOsc.frequency.value = 0.3;
+            wobbleDepth = audioCtx.createGain(); wobbleDepth.gain.value = 0;
+            wobbleOsc.connect(wobbleDepth).connect(wobbleGain.gain);
+            wobbleOsc.start();
+
+            // Nodos de Modos de Salida (Mono / Suma sin clipping / Fase Invertida real)
+            outSplitter = audioCtx.createChannelSplitter(2);
+            outMerger = audioCtx.createChannelMerger(2);
+            monoSumGain = audioCtx.createGain(); monoSumGain.gain.value = 0.5;
+            invPhaseGain = audioCtx.createGain(); invPhaseGain.gain.value = -1.0;
+
+            limiter = audioCtx.createDynamicsCompressor();
+            limiter.threshold.value = -2.0; limiter.knee.value = 0; limiter.ratio.value = 10; limiter.attack.value = 0.003;
+
+            musicBus = audioCtx.createGain();
+            duckingGain = audioCtx.createGain();
+            musicBus.connect(duckingGain);
+
+            masterGain = audioCtx.createGain();
+            liveGain = audioCtx.createGain();
+            liveGain.gain.value = isBroadcasting ? 1 : 0;
+
+            monitorMasterGain = audioCtx.createGain();
+            monitorMasterGain.gain.value = 1.0;
+
+            // Bus dedicado exclusivamente a detectar VOZ (Mic + Móviles) para Ducking real
+            voiceDuckBus = audioCtx.createGain();
+            voiceDuckAnalyzer = audioCtx.createAnalyser();
+            voiceDuckAnalyzer.fftSize = 512;
+            voiceDuckBus.connect(voiceDuckAnalyzer);
+
+            duckingGain.connect(masterGain);
+            masterGain.connect(eqBassNode);
+            eqBassNode.connect(eqMidNode);
+            eqMidNode.connect(eqTrebleNode);
+            eqTrebleNode.connect(bwHpNode);
+            bwHpNode.connect(bwFilterNode);
+
+            // Salidas finales
+            limiter.connect(monitorMasterGain);
+            monitorMasterGain.connect(audioCtx.destination);
+            limiter.connect(masterDest);
+            limiter.connect(liveGain);
+            liveGain.connect(liveDest);
+
+            // Canal Micrófono (nodos listos antes de pedir permiso para no bloquear Decks ni Antena)
+            mic1Trim = audioCtx.createGain(); mic1Trim.gain.value = 1;
+            mic1Gain = audioCtx.createGain(); mic1Gain.gain.value = 0.8;
+            mic1PFL = audioCtx.createGain(); mic1PFL.gain.value = 0;
+            mic1Comp = audioCtx.createDynamicsCompressor();
+            mic1Comp.threshold.value = -18; mic1Comp.ratio.value = 3;
+
+            mic1Trim.connect(mic1Comp);
+            mic1Comp.connect(mic1Gain);
+            mic1Gain.connect(masterGain);
+            mic1Gain.connect(micMovDest);
+            mic1Gain.connect(voiceDuckBus);
+            mic1Trim.connect(mic1PFL).connect(pflDest);
+
+            // Canales Decks A y B
+            dATrim = audioCtx.createGain(); dBTrim = audioCtx.createGain();
+            dAGain = audioCtx.createGain(); dBGain = audioCtx.createGain();
+            dAPFL = audioCtx.createGain(); dBPFL = audioCtx.createGain();
+            dAPFL.gain.value = 0; dBPFL.gain.value = 0;
+
+            const srcA = audioCtx.createMediaElementSource(document.getElementById('audA'));
+            const srcB = audioCtx.createMediaElementSource(document.getElementById('audB'));
+
+            srcA.connect(dATrim); dATrim.connect(dAGain).connect(musicBus); dATrim.connect(dAPFL).connect(pflDest);
+            srcB.connect(dBTrim); dBTrim.connect(dBGain).connect(musicBus); dBTrim.connect(dBPFL).connect(pflDest);
+
+            // Canales Móviles 1 a 4
+            for (let i = 1; i <= 4; i++) {
+                movTrims[i] = audioCtx.createGain();
+                movGains[i] = audioCtx.createGain(); movGains[i].gain.value = 0.8;
+                movPFLs[i] = audioCtx.createGain(); movPFLs[i].gain.value = 0;
+
+                movTrims[i].connect(movGains[i]);
+                movGains[i].connect(masterGain);
+                movGains[i].connect(micMovDest);
+                movGains[i].connect(voiceDuckBus);
+                movTrims[i].connect(movPFLs[i]).connect(pflDest);
+            }
+
+            // Analizadores VU por canal
+            anMic1 = audioCtx.createAnalyser(); anMic1.fftSize = 512; mic1Gain.connect(anMic1);
+            anDA = audioCtx.createAnalyser(); anDA.fftSize = 512; dAGain.connect(anDA);
+            anDB = audioCtx.createAnalyser(); anDB.fftSize = 512; dBGain.connect(anDB);
+            for (let i = 1; i <= 4; i++) {
+                anMov[i] = audioCtx.createAnalyser();
+                anMov[i].fftSize = 512;
+                movGains[i].connect(anMov[i]);
+            }
+            anMaster = audioCtx.createAnalyser(); anMaster.fftSize = 512; limiter.connect(anMaster);
+
+            analyzer = audioCtx.createAnalyser();
+            analyzer.fftSize = 256;
+            limiter.connect(analyzer);
+
+            vuFloatBuf = new Float32Array(512);
+            specUintBuf = new Uint8Array(analyzer.frequencyBinCount);
+            duckFloatBuf = new Float32Array(voiceDuckAnalyzer.fftSize);
+
+            isInit = true;
+            isInitializing = false;
+
+            updateMatrix();
+            updateTrims();
+            updateGains();
+            visualize();
+            processDucking();
+
+            // Conectar micrófono sin bloquear la mesa si tarda el permiso
+            connectMicrophone();
+        } catch (error) {
+            isInitializing = false;
+            console.error("Error iniciando motor de audio:", error);
+        }
+    }
+
+    // =========================================================================
+    // CONTROLES DE MEZCLA, CUE (PFL) Y DUCKING INTELIGENTE POR VOZ
+    // =========================================================================
+    function updateTrims() {
+        if (!isInit) return;
+        const now = audioCtx.currentTime;
+        mic1Trim.gain.setTargetAtTime(parseFloat(document.getElementById('trim-mic1').value), now, 0.015);
+        dATrim.gain.setTargetAtTime(parseFloat(document.getElementById('trim-da').value), now, 0.015);
+        dBTrim.gain.setTargetAtTime(parseFloat(document.getElementById('trim-db').value), now, 0.015);
+        for (let i = 1; i <= 4; i++) {
+            if (movTrims[i]) movTrims[i].gain.setTargetAtTime(parseFloat(document.getElementById(`trim-mov${i}`).value), now, 0.015);
+        }
+    }
+
+    function updateGains() {
+        if (!isInit) return;
+        const now = audioCtx.currentTime;
+        let cf = parseFloat(document.getElementById('cf-slider').value) / 100;
+        let cfGainA = Math.cos(cf * 0.5 * Math.PI);
+        let cfGainB = Math.cos((1.0 - cf) * 0.5 * Math.PI);
+
+        mic1Gain.gain.setTargetAtTime(mMicMuted ? 0 : parseFloat(document.getElementById('v-mic1').value), now, 0.025);
+        dAGain.gain.setTargetAtTime(parseFloat(document.getElementById('v-da').value) * cfGainA, now, 0.02);
+        dBGain.gain.setTargetAtTime(parseFloat(document.getElementById('v-db').value) * cfGainB, now, 0.02);
+
+        for (let i = 1; i <= 4; i++) {
+            if (movGains[i]) {
+                movGains[i].gain.setTargetAtTime(mMuted[i] ? 0 : parseFloat(document.getElementById(`v-mov${i}`).value), now, 0.025);
+            }
+        }
+        masterGain.gain.setTargetAtTime(parseFloat(document.getElementById('v-mas').value), now, 0.02);
+    }
+
+    async function togglePFL(ch) {
+        await init();
+        pflActive[ch] = !pflActive[ch];
+        document.getElementById(`pfl-${ch}`).classList.toggle('active', pflActive[ch]);
+
+        const isOn = pflActive[ch];
+        const targetGain = isOn ? 1.0 : 0;
+
+        // Conmutar tanto escucha PFL como lectura pre-fader del vúmetro para ajustar TRIM en previo
+        if (ch === 'mic1') {
+            mic1PFL.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
+            try { (isOn ? mic1Gain : mic1Trim).disconnect(anMic1); } catch (e) {}
+            (isOn ? mic1Trim : mic1Gain).connect(anMic1);
+        } else if (ch === 'da') {
+            dAPFL.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
+            try { (isOn ? dAGain : dATrim).disconnect(anDA); } catch (e) {}
+            (isOn ? dATrim : dAGain).connect(anDA);
+        } else if (ch === 'db') {
+            dBPFL.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
+            try { (isOn ? dBGain : dBTrim).disconnect(anDB); } catch (e) {}
+            (isOn ? dBTrim : dBGain).connect(anDB);
+        } else if (ch.startsWith('mov')) {
+            const idx = parseInt(ch.replace('mov', ''), 10);
+            movPFLs[idx].gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
+            try { (isOn ? movGains[idx] : movTrims[idx]).disconnect(anMov[idx]); } catch (e) {}
+            (isOn ? movTrims[idx] : movGains[idx]).connect(anMov[idx]);
+        }
+
+        // Atenuar ligeramente la mezcla máster solo en los auriculares del locutor mientras haya un CUE activo
+        const anyPfl = Object.values(pflActive).some(Boolean);
+        monitorMasterGain.gain.setTargetAtTime(anyPfl ? 0.15 : 1.0, audioCtx.currentTime, 0.03);
+    }
+
+    async function toggleMic() {
+        await init();
+        if (!micReady) {
+            mMicMuted = false;
+            await connectMicrophone();
+            updateGains();
+            return;
+        }
+        mMicMuted = !mMicMuted;
+        const b = document.getElementById('b-mic1');
+        b.classList.toggle('active', !mMicMuted);
+        b.classList.toggle('off', mMicMuted);
+        b.innerText = !mMicMuted ? "ON AIR" : "OFF AIR";
+        updateGains();
+    }
+
+    async function toggleMov(num) {
+        await init();
+        mMuted[num] = !mMuted[num];
+        const b = document.getElementById(`b-mov${num}`);
+        b.classList.toggle('active', !mMuted[num]);
+        b.classList.toggle('off', mMuted[num]);
+        b.innerText = !mMuted[num] ? "ON AIR" : "MUTE";
+        updateGains();
+    }
+
+    async function toggleDucking() {
+        await init();
+        isDucking = !isDucking;
+        const b = document.getElementById('b-duck1');
+        b.classList.toggle('active', isDucking);
+        b.innerText = isDucking ? "DUCKING ON" : "DUCKING OFF";
+    }
+
+    function processDucking() {
+        let holdFrames = 0;
+        const check = () => {
+            if (isDucking && voiceDuckAnalyzer && duckFloatBuf) {
+                voiceDuckAnalyzer.getFloatTimeDomainData(duckFloatBuf);
+                let sumSq = 0;
+                for (let i = 0; i < duckFloatBuf.length; i++) {
+                    sumSq += duckFloatBuf[i] * duckFloatBuf[i];
+                }
+                const rms = Math.sqrt(sumSq / duckFloatBuf.length);
+
+                if (rms > 0.018) {
+                    holdFrames = 22; // Mantiene la música atenuada durante breves pausas al respirar (~350ms)
+                } else if (holdFrames > 0) {
+                    holdFrames--;
+                }
+
+                if (holdFrames > 0) {
+                    duckingGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.06);
+                } else {
+                    duckingGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.28);
+                }
+            } else if (duckingGain) {
+                duckingGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.2);
+            }
+            requestAnimationFrame(check);
+        };
+        check();
+    }
+
+    // =========================================================================
+    // MATRIZ DE PROCESAMIENTO DE AUDIO Y MODOS DE SALIDA
+    // =========================================================================
+    function safeDisconnect(node) {
+        if (!node) return;
+        try { node.disconnect(); } catch (e) {}
+    }
+
+    function updateMatrix() {
+        document.getElementById('mx-bass-val').innerText = document.getElementById('mx-bass').value + "dB";
+        document.getElementById('mx-mid-val').innerText = document.getElementById('mx-mid').value + "dB";
+        document.getElementById('mx-treble-val').innerText = document.getElementById('mx-treble').value + "dB";
+        document.getElementById('mx-lim-thres-val').innerText = document.getElementById('mx-lim-thres').value + "dB";
+        document.getElementById('mx-lim-ratio-val').innerText = document.getElementById('mx-lim-ratio').value + ":1";
+
+        if (!isInit) return;
+        const now = audioCtx.currentTime;
+
+        eqBassNode.gain.setTargetAtTime(parseFloat(document.getElementById('mx-bass').value), now, 0.02);
+        eqMidNode.gain.setTargetAtTime(parseFloat(document.getElementById('mx-mid').value), now, 0.02);
+        eqTrebleNode.gain.setTargetAtTime(parseFloat(document.getElementById('mx-treble').value), now, 0.02);
+
+        limiter.threshold.setTargetAtTime(parseFloat(document.getElementById('mx-lim-thres').value), now, 0.02);
+        limiter.ratio.setTargetAtTime(parseFloat(document.getElementById('mx-lim-ratio').value), now, 0.02);
+
+        // Fading sin superar 1.0 (oscila entre 1 - depth y 1.0)
+        const wobVal = parseFloat(document.getElementById('mx-wobble').value) || 0;
+        wobbleGain.gain.setTargetAtTime(1.0 - (wobVal * 0.5), now, 0.05);
+        wobbleDepth.gain.setTargetAtTime(wobVal * 0.5, now, 0.05);
+
+        // Ancho de Banda
+        const bw = document.getElementById('mx-bw').value;
+        bwHpNode.type = 'allpass';
+        if (bw === 'super') {
+            bwFilterNode.type = 'allpass';
+        } else if (bw === 'uhd') {
+            bwFilterNode.type = 'lowpass'; bwFilterNode.frequency.value = 20000; bwFilterNode.Q.value = 0.707;
+        } else if (bw === 'fm-hq') {
+            bwFilterNode.type = 'lowpass'; bwFilterNode.frequency.value = 18000; bwFilterNode.Q.value = 0.707;
+        } else if (bw === 'fm') {
+            bwFilterNode.type = 'lowpass'; bwFilterNode.frequency.value = 15000; bwFilterNode.Q.value = 0.707;
+        } else if (bw === 'am-hq') {
+            bwHpNode.type = 'highpass'; bwHpNode.frequency.value = 80;
+            bwFilterNode.type = 'lowpass'; bwFilterNode.frequency.value = 10000; bwFilterNode.Q.value = 0.707;
+        } else if (bw === 'am') {
+            bwHpNode.type = 'highpass'; bwHpNode.frequency.value = 100;
+            bwFilterNode.type = 'lowpass'; bwFilterNode.frequency.value = 9000; bwFilterNode.Q.value = 0.707;
+        } else if (bw === 'tel') {
+            bwHpNode.type = 'highpass'; bwHpNode.frequency.value = 300;
+            bwFilterNode.type = 'lowpass'; bwFilterNode.frequency.value = 3400; bwFilterNode.Q.value = 0.9;
+        } else if (bw === 'sub') {
+            bwHpNode.type = 'highpass'; bwHpNode.frequency.value = 500;
+            bwFilterNode.type = 'lowpass'; bwFilterNode.frequency.value = 1000; bwFilterNode.Q.value = 1.2;
+        } else if (bw === 'morse') {
+            bwFilterNode.type = 'bandpass'; bwFilterNode.frequency.value = 800; bwFilterNode.Q.value = 10;
+        } else if (bw === 'minimo') {
+            bwFilterNode.type = 'bandpass'; bwFilterNode.frequency.value = 1000; bwFilterNode.Q.value = 1.5;
+        }
+
+        // Modos de Salida (Estéreo, Mono real sin saturación +6dB, Canales L/R, Fase Invertida real 180º)
+        const outMode = document.getElementById('mx-out').value;
+        safeDisconnect(bwFilterNode);
+        safeDisconnect(outSplitter);
+        safeDisconnect(outMerger);
+        safeDisconnect(monoSumGain);
+        safeDisconnect(invPhaseGain);
+        safeDisconnect(wobbleGain);
+
+        if (outMode === 'stereo') {
+            bwFilterNode.connect(wobbleGain);
+        } else {
+            bwFilterNode.connect(outSplitter);
+            if (outMode === 'monosum' || outMode === 'dualmono' || outMode === 'mono') {
+                outSplitter.connect(monoSumGain, 0);
+                outSplitter.connect(monoSumGain, 1);
+                monoSumGain.connect(outMerger, 0, 0);
+                monoSumGain.connect(outMerger, 0, 1);
+            } else if (outMode === 'monol') {
+                outSplitter.connect(outMerger, 0, 0);
+                outSplitter.connect(outMerger, 0, 1);
+            } else if (outMode === 'monor') {
+                outSplitter.connect(outMerger, 1, 0);
+                outSplitter.connect(outMerger, 1, 1);
+            } else if (outMode === 'inv') {
+                outSplitter.connect(outMerger, 0, 0);
+                outSplitter.connect(invPhaseGain, 1);
+                invPhaseGain.connect(outMerger, 0, 1);
+            }
+            outMerger.connect(wobbleGain);
+        }
+
+        wobbleGain.connect(limiter);
+    }
+
+    // =========================================================================
+    // CARGA DE ARCHIVOS, URLS DIRECTO / DIFERIDO Y FUNDIDOS (CROSSFADE)
+    // =========================================================================
+    function assignDeckFile(id, file) {
+        if (!file) return;
+        const aud = document.getElementById('aud' + id);
+        aud.pause();
+
+        if (deckBlobUrls[id]) {
+            try { URL.revokeObjectURL(deckBlobUrls[id]); } catch (e) {}
+        }
+        deckBlobUrls[id] = URL.createObjectURL(file);
+
+        setDeckVisualMode(id, 'file');
+        aud.src = deckBlobUrls[id];
+        aud.load();
+
+        document.getElementById('seek-' + id).value = 0;
+        document.getElementById('time-curr-' + id).innerText = "00:00:00";
+
+        const labelInput = document.getElementById('label-deck-' + id);
+        if (labelInput && !labelInput.value.trim()) {
+            labelInput.placeholder = file.name.substring(0, 22);
+        }
+        syncDeckPlayButton(id);
+    }
+
+    async function loadD(id, input) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+        await init();
+        assignDeckFile(id, file);
+        input.value = ''; // Permite volver a cargar el mismo archivo cuando haga falta
+    }
+
+    async function loadUrl(id, type) {
+        const urlInput = document.getElementById('url-' + type + '-' + id).value.trim();
+        if (!urlInput) return;
+
+        await init();
+        const aud = document.getElementById('aud' + id);
+        aud.pause();
+
+        if (deckBlobUrls[id]) {
+            try { URL.revokeObjectURL(deckBlobUrls[id]); } catch (e) {}
+            deckBlobUrls[id] = null;
+        }
+
+        if (type === 'live') {
+            setDeckVisualMode(id, 'url-live');
+            aud.loop = false;
+            document.getElementById('l' + id).classList.remove('active');
+        } else {
+            setDeckVisualMode(id, 'url-vod');
+        }
+
+        aud.src = urlInput;
+        aud.load();
+        aud.play().then(() => syncDeckPlayButton(id)).catch(e => console.warn("Reproducción URL:", e));
+    }
+
+    async function playDeck(id) {
+        await init();
+        await ensureAudioContext();
+        const p = document.getElementById('aud' + id);
+        if (!p.getAttribute('src')) return;
+
+        if (p.paused) {
+            p.play().then(() => syncDeckPlayButton(id)).catch(e => console.error(e));
+        } else {
+            p.pause();
+            syncDeckPlayButton(id);
+        }
+    }
+
+    function toggleLoop(id) {
+        const p = document.getElementById('aud' + id);
+        p.loop = !p.loop;
+        document.getElementById('l' + id).classList.toggle('active', p.loop);
+    }
+
+    function cancelManualFade() {
+        if (manualFadeInterval) {
+            clearInterval(manualFadeInterval);
+            manualFadeInterval = null;
+        }
+    }
+
+    // Fundido suave al pulsar 'A', 'B' o doble clic en el Crossfader
+    async function smoothCrossfadeTo(targetVal, durationMs = 1200) {
+        await init();
+        cancelManualFade();
+        const slider = document.getElementById('cf-slider');
+        const startVal = parseFloat(slider.value);
+        const diff = targetVal - startVal;
+        if (Math.abs(diff) < 0.5) {
+            slider.value = targetVal;
+            updateGains();
+            return;
+        }
+
+        const steps = Math.max(15, Math.round(durationMs / 30));
+        let step = 0;
+        manualFadeInterval = setInterval(() => {
+            step++;
+            slider.value = startVal + (diff * (step / steps));
+            updateGains();
+            if (step >= steps) {
+                slider.value = targetVal;
+                updateGains();
+                cancelManualFade();
+            }
+        }, 30);
+    }
+
+    // =========================================================================
+    // PLAYLIST RÁPIDA, BÚSQUEDA EN LISTA Y AUTODJ CON FUNDIDOS ENCADENADOS
+    // =========================================================================
+    function getNextPlaylistItemIndex() {
+        if (playlistItems.length === 0) return -1;
+        const currIdx = playlistItems.findIndex(item => item.id === currentAutoId);
+        return (currIdx + 1) % playlistItems.length;
+    }
+
+    async function toggleAutoPlay() {
+        await init();
+        isAutoPlay = !isAutoPlay;
+        const btn = document.getElementById('btn-autoplay');
+        btn.classList.toggle('active', isAutoPlay);
+        btn.innerText = isAutoPlay ? "AUTO: ON" : "AUTO: OFF";
+
+        if (isAutoPlay) {
+            const audA = document.getElementById('audA');
+            const audB = document.getElementById('audB');
+            // Si hay una pista sonando, quitamos su loop para que pueda encadenar al terminar
+            if (!audA.paused) {
+                audA.loop = false;
+                document.getElementById('lA').classList.remove('active');
+                activeAutoDeck = 'A';
+            } else if (!audB.paused) {
+                audB.loop = false;
+                document.getElementById('lB').classList.remove('active');
+                activeAutoDeck = 'B';
+            } else if (playlistItems.length > 0) {
+                document.getElementById('cf-slider').value = 0;
+                updateGains();
+                playNextInAuto('B'); // Arranca en el deck contrario ('A')
+            }
+        }
+    }
+
+    function doAutoCrossfade(nextDeck) {
+        if (crossfadingInProgress || playlistItems.length === 0) return;
+        crossfadingInProgress = true;
+        cancelManualFade();
+
+        const nextIdx = getNextPlaylistItemIndex();
+        const nextItem = playlistItems[nextIdx];
+        currentAutoId = nextItem.id;
+        activeAutoDeck = nextDeck;
+
+        assignDeckFile(nextDeck, nextItem.file);
+        const audNext = document.getElementById('aud' + nextDeck);
+        audNext.loop = false;
+        document.getElementById('l' + nextDeck).classList.remove('active');
+        updatePlaylistUI();
+
+        audNext.play().then(() => {
+            syncDeckPlayButton(nextDeck);
+            const slider = document.getElementById('cf-slider');
+            const startVal = parseFloat(slider.value);
+            const endVal = nextDeck === 'B' ? 100 : 0;
+            const steps = 50; // 2.5 segundos de fundido cruzado suave
+            let currentStep = 0;
+
+            const fadeInt = setInterval(() => {
+                currentStep++;
+                slider.value = startVal + ((endVal - startVal) * (currentStep / steps));
+                updateGains();
+                if (currentStep >= steps) {
+                    clearInterval(fadeInt);
+                    slider.value = endVal;
+                    updateGains();
+                    const prevDeck = nextDeck === 'B' ? 'A' : 'B';
+                    const audPrev = document.getElementById('aud' + prevDeck);
+                    audPrev.pause();
+                    syncDeckPlayButton(prevDeck);
+                    crossfadingInProgress = false;
+                }
+            }, 50);
+        }).catch(() => {
+            crossfadingInProgress = false;
+        });
+    }
+
+    async function playNextInAuto(endedDeck = 'B') {
+        if (!isAutoPlay || playlistItems.length === 0) return;
+        await init();
+        const targetDeck = endedDeck === 'A' ? 'B' : 'A';
+        const nextIdx = getNextPlaylistItemIndex();
+        const nextItem = playlistItems[nextIdx];
+        currentAutoId = nextItem.id;
+        activeAutoDeck = targetDeck;
+
+        assignDeckFile(targetDeck, nextItem.file);
+        const aud = document.getElementById('aud' + targetDeck);
+        aud.loop = false;
+        document.getElementById('l' + targetDeck).classList.remove('active');
+
+        await smoothCrossfadeTo(targetDeck === 'B' ? 100 : 0, 800);
+        updatePlaylistUI();
+        aud.play().then(() => syncDeckPlayButton(targetDeck)).catch(() => {});
+    }
+
+    function readAudioDuration(file) {
+        return new Promise((resolve) => {
+            const tempAudio = document.createElement('audio');
+            const tempUrl = URL.createObjectURL(file);
+            tempAudio.preload = 'metadata';
+            const cleanup = (dur) => {
+                URL.revokeObjectURL(tempUrl);
+                resolve(isFinite(dur) && dur > 0 ? dur : 0);
+            };
+            tempAudio.onloadedmetadata = () => cleanup(tempAudio.duration);
+            tempAudio.onerror = () => cleanup(0);
+            tempAudio.src = tempUrl;
+        });
+    }
+
+    async function handlePlaylistUpload(input) {
+        const files = Array.from(input.files || []);
+        input.value = '';
+        if (files.length === 0) return;
+
+        const added = files.map(file => ({
+            id: nextPlId++,
+            file,
+            duration: 0
+        }));
+        playlistItems = playlistItems.concat(added);
+        updatePlaylistUI();
+
+        for (const item of added) {
+            item.duration = await readAudioDuration(item.file);
+            updatePlaylistUI();
+        }
+    }
+
+    function removePlaylistItem(id) {
+        playlistItems = playlistItems.filter(item => item.id !== id);
+        if (currentAutoId === id) currentAutoId = null;
+        updatePlaylistUI();
+    }
+
+    function updatePlaylistUI() {
+        const list = document.getElementById('pl-list');
+        const query = (document.getElementById('pl-search').value || '').trim().toLowerCase();
+        list.innerHTML = '';
+
+        const visibleItems = query
+            ? playlistItems.filter(it => it.file.name.toLowerCase().includes(query))
+            : playlistItems;
+
+        if (visibleItems.length === 0) {
+            const emptyLi = document.createElement('li');
+            emptyLi.style.cssText = 'padding:10px; color:#555; text-align:center; font-style:italic; font-size: 0.75rem;';
+            emptyLi.innerText = playlistItems.length === 0 ? 'Lista vacía' : 'Sin coincidencias';
+            list.appendChild(emptyLi);
+        } else {
+            visibleItems.forEach((item) => {
+                const li = document.createElement('li');
+                li.className = 'playlist-item';
+                if (item.id === currentAutoId) li.classList.add('playing');
+
+                const nameSpan = document.createElement('span');
+                nameSpan.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;';
+                const durTxt = item.duration > 0 ? ` [${formatMinSec(item.duration).substring(3)}]` : '';
+                nameSpan.title = item.file.name;
+                nameSpan.innerText = (item.file.name.length > 22 ? item.file.name.substring(0, 22) + '...' : item.file.name) + durTxt;
+
+                const actions = document.createElement('div');
+                actions.className = 'pl-actions';
+
+                const btnA = document.createElement('button');
+                btnA.innerText = 'Deck A';
+                btnA.onclick = async () => {
+                    await init();
+                    currentAutoId = item.id;
+                    assignDeckFile('A', item.file);
+                    updatePlaylistUI();
+                };
+
+                const btnB = document.createElement('button');
+                btnB.innerText = 'Deck B';
+                btnB.onclick = async () => {
+                    await init();
+                    currentAutoId = item.id;
+                    assignDeckFile('B', item.file);
+                    updatePlaylistUI();
+                };
+
+                const btnDel = document.createElement('button');
+                btnDel.className = 'pl-del';
+                btnDel.innerHTML = '<i class="fas fa-times"></i>';
+                btnDel.title = 'Quitar de la lista';
+                btnDel.onclick = () => removePlaylistItem(item.id);
+
+                actions.appendChild(btnA);
+                actions.appendChild(btnB);
+                actions.appendChild(btnDel);
+
+                li.appendChild(nameSpan);
+                li.appendChild(actions);
+                list.appendChild(li);
+            });
+        }
+
+        const totalSec = playlistItems.reduce((acc, it) => acc + (it.duration || 0), 0);
+        document.getElementById('pl-total').innerText = `Duración: ${formatMinSec(totalSec)}`;
+
+        if (playlistItems.length > 0) {
+            const nextIdx = getNextPlaylistItemIndex();
+            const nextName = playlistItems[nextIdx].file.name;
+            document.getElementById('pl-upnext').innerText = "Up next: " + (nextName.length > 18 ? nextName.substring(0, 18) + '...' : nextName);
+        } else {
+            document.getElementById('pl-upnext').innerText = "Up next: --";
+        }
+    }
+
+    // =========================================================================
+    // EMISIÓN EN DIRECTO (ANTENA) Y GRABADOR MULTICANAL
+    // =========================================================================
+    async function toggleLive() {
+        await init();
+        if (!isInit) return;
+
+        const b = document.getElementById('b-live');
+        const neon = document.getElementById('neon-live');
+        const tLive = document.getElementById('t-live');
+
+        if (!isBroadcasting) {
+            // Al salir al aire aseguramos activas AMBAS redes (Pública y Privada) para recepción inmediata
+            initPublicServer();
+            initPrivateServer();
+            requestStudioWakeLock();
+
+            isBroadcasting = true;
+            liveGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            liveGain.gain.setValueAtTime(liveGain.gain.value, audioCtx.currentTime);
+            liveGain.gain.linearRampToValueAtTime(1.0, audioCtx.currentTime + 0.8);
+
+            b.innerText = "● EN EL AIRE";
+            b.style.background = "red";
+            b.style.color = "#fff";
+            neon.classList.add('on-air');
+            tLive.classList.add('live-active');
+
+            startTimes.live = Date.now();
+            if (intervals.live) clearInterval(intervals.live);
+            intervals.live = setInterval(() => {
+                tLive.innerText = `📡 Antena: ${formatTimeNoMs(Date.now() - startTimes.live)}`;
+            }, 1000);
+        } else {
+            isBroadcasting = false;
+            liveGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            liveGain.gain.setValueAtTime(liveGain.gain.value, audioCtx.currentTime);
+            liveGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.8);
+
+            setTimeout(() => {
+                if (!isBroadcasting) {
+                    b.innerText = "CONECTAR ANTENA";
+                    b.style.background = "#00e676";
+                    b.style.color = "#000";
+                    neon.classList.remove('on-air');
+                    tLive.classList.remove('live-active');
+                }
+            }, 800);
+
+            if (intervals.live) { clearInterval(intervals.live); intervals.live = null; }
+            tLive.innerText = "📡 Antena: 00:00:00";
+        }
+    }
+
+    async function rec(type) {
+        await init();
+        if (!isInit) return;
+
+        const b = document.getElementById('r-' + (type === 'master' ? 'mas' : type));
+        const timerRow = document.getElementById('t-' + type);
+        const labelBase = type === 'master' ? 'REC MÁSTER' : 'REC VOCES';
+        const labelRec = type === 'master' ? '● GRABANDO MÁSTER' : '● GRABANDO VOCES';
+
+        if (!recorders[type]) {
+            const st = (type === 'master') ? masterDest.stream : micMovDest.stream;
+            const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+                ? 'audio/webm;codecs=opus'
+                : 'audio/webm';
+
+            recorders[type] = new MediaRecorder(st, { mimeType, audioBitsPerSecond: 320000 });
+            chunks[type] = [];
+            recorders[type].ondataavailable = e => {
+                if (e.data && e.data.size > 0) chunks[type].push(e.data);
+            };
+            recorders[type].onstop = () => {
+                const blob = new Blob(chunks[type], { type: 'audio/webm' });
+                chunks[type] = [];
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                let customPrefix = document.getElementById('rec-filename').value.trim() || "MAITINO_REC";
+                a.download = `${customPrefix}_${type.toUpperCase()}_${Date.now()}.webm`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(dlUrl), 10000);
+            };
+
+            // Fragmentación cada 1s para soportar grabaciones continuas de varias horas sin saturar memoria
+            recorders[type].start(1000);
+            b.classList.add('active');
+            b.innerText = labelRec;
+            timerRow.classList.add('active');
+            startTimes[type] = Date.now();
+
+            if (intervals[type]) clearInterval(intervals[type]);
+            intervals[type] = setInterval(() => {
+                let txt = type === 'master' ? 'Máster' : 'Voz';
+                timerRow.innerText = `🔴 ${txt}: ${formatTimeNoMs(Date.now() - startTimes[type])}`;
+            }, 1000);
+        } else {
+            recorders[type].stop();
+            delete recorders[type];
+            b.classList.remove('active');
+            b.innerText = labelBase;
+            timerRow.classList.remove('active');
+
+            if (intervals[type]) { clearInterval(intervals[type]); intervals[type] = null; }
+            let txt = type === 'master' ? 'Máster' : 'Voz';
+            timerRow.innerText = `🔴 ${txt}: 00:00:00`;
+        }
+    }
+
+    // =========================================================================
+    // VISUALIZADORES EN TIEMPO REAL (OPTIMIZADOS SIN FUGAS DE MEMORIA)
+    // =========================================================================
+    function drawVUMeter(an, cvId) {
+        if (!an || !vuFloatBuf) return;
+        const cv = document.getElementById(cvId);
+        if (!cv) return;
+        const ct = cv.getContext('2d');
+        an.getFloatTimeDomainData(vuFloatBuf);
+
+        let peak = 0;
+        for (let i = 0; i < vuFloatBuf.length; i++) {
+            const abs = Math.abs(vuFloatBuf[i]);
+            if (abs > peak) peak = abs;
+        }
+
+        let db = peak > 0.00001 ? 20 * Math.log10(peak) : -100;
+        let y = (db + 50) / 50;
+        if (y < 0) y = 0;
+        if (y > 1) y = 1;
+
+        ct.fillStyle = '#050505';
+        ct.fillRect(0, 0, cv.width, cv.height);
+
+        let grad = ct.createLinearGradient(0, cv.height, 0, 0);
+        grad.addColorStop(0, '#00ffaa');
+        grad.addColorStop(0.65, '#ffb300');
+        grad.addColorStop(1, '#ff1a1a');
+
+        let h = y * cv.height;
+        ct.fillStyle = grad;
+        ct.fillRect(0, cv.height - h, cv.width, h);
+    }
+
+    function visualize() {
+        const frame = () => {
+            requestAnimationFrame(frame);
+
+            if (analyzer && specUintBuf) {
+                const cvLg = document.getElementById('cv-master-large');
+                if (cvLg) {
+                    const ctLg = cvLg.getContext('2d');
+                    analyzer.getByteFrequencyData(specUintBuf);
+
+                    ctLg.fillStyle = '#050505';
+                    ctLg.fillRect(0, 0, cvLg.width, cvLg.height);
+
+                    let gradSpec = ctLg.createLinearGradient(0, cvLg.height, 0, 0);
+                    gradSpec.addColorStop(0, '#00ffaa');
+                    gradSpec.addColorStop(0.8, '#ffb300');
+                    gradSpec.addColorStop(1, '#ff1a1a');
+                    ctLg.fillStyle = gradSpec;
+
+                    let barWidth = (cvLg.width / specUintBuf.length) * 4;
+                    for (let i = 0; i < specUintBuf.length; i += 4) {
+                        let barHeight = specUintBuf[i] * (cvLg.height / 255);
+                        ctLg.fillRect((i / specUintBuf.length) * cvLg.width, cvLg.height - barHeight, barWidth, barHeight);
+                    }
+                }
+            }
+
+            drawVUMeter(anMic1, 'vu-mic1');
+            for (let i = 1; i <= 4; i++) drawVUMeter(anMov[i], 'vu-mov' + i);
+            drawVUMeter(anDA, 'vu-da');
+            drawVUMeter(anDB, 'vu-db');
+            drawVUMeter(anMaster, 'vu-mas');
+        };
+        frame();
+    }
+</script>
+</body>
+</html>
