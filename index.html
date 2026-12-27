@@ -65,6 +65,7 @@
         .btn-duck { background: #333; color: #888; margin-top: 8px; font-size: 0.62rem; border: 1px dashed #555; padding: 4px; cursor: pointer; border-radius: 4px; font-weight: bold; }
         .btn-duck.active { background: var(--ducking); color: white; border-style: solid; }
         .btn-live { background: #00e676; color: #000; height: 50px; font-size: 1rem; width: 100%; margin-top: 5px; transition: 0.3s; }
+        .btn-live.locked-ant { background: #2a2a32; color: #777; border: 1px dashed #555; cursor: not-allowed; }
         
         .btn-init-system { background: #444; color: #fff; height: 40px; font-size: 0.85rem; width: 100%; margin-top: 5px; transition: 0.3s; border-radius: 6px; cursor: pointer; border: 1px solid #555; font-weight: bold;}
         .btn-init-system:hover { background: #555; }
@@ -73,6 +74,17 @@
         .btn-refresh-conn { background: #181a20; color: var(--accent); height: 38px; font-size: 0.75rem; width: 100%; margin-top: 4px; transition: 0.25s; border-radius: 6px; cursor: pointer; border: 1px solid rgba(0,255,170,0.35); font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-refresh-conn:hover { background: rgba(0,255,170,0.12); border-color: var(--accent); box-shadow: 0 0 8px rgba(0,255,170,0.25); }
         .btn-refresh-conn.refreshing { color: var(--warning); border-color: var(--warning); }
+
+        /* --- CAJA CÓDIGO DE ANTENA --- */
+        .auth-box { background: rgba(0,0,0,0.45); border: 1px solid #2b2b36; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .auth-box.unlocked { border-color: rgba(0,255,170,0.45); box-shadow: inset 0 0 10px rgba(0,255,170,0.06); }
+        .auth-box.denied { border-color: var(--danger); box-shadow: 0 0 10px rgba(255,26,26,0.35); }
+        .auth-input-row { display: flex; gap: 5px; align-items: center; }
+        .auth-input { flex: 1; background: #050508; border: 1px solid #333; color: var(--accent); padding: 7px 8px; border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; outline: none; min-width: 0; }
+        .auth-input:focus { border-color: var(--accent); }
+        .auth-status { font-size: 0.64rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; color: #888; }
+        .auth-status.ok { color: var(--accent); }
+        .auth-status.err { color: var(--danger); }
         
         .crossfader-container { grid-column: 8 / 10; background: #0a0a0d; border-radius: 8px; padding: 8px; border: 1px solid #222; display: flex; align-items: center; justify-content: space-between; margin-top: -3px; }
         .crossfader-container span { font-size: 0.65rem; color: #888; font-weight: bold; cursor: pointer; padding: 2px 6px; border-radius: 4px; transition: 0.2s; user-select: none; }
@@ -119,16 +131,18 @@
         .sched-status-box { display: flex; flex-direction: column; gap: 2px; font-size: 0.7rem; }
         .sched-now { color: var(--accent); font-weight: 700; }
         .sched-next { color: var(--warning); font-size: 0.65rem; }
-        .sched-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; border: 1px solid #222; margin-bottom: 10px; align-items: end; }
-        .sched-field { display: flex; flex-direction: column; gap: 3px; }
-        .sched-field label { font-size: 0.6rem; color: #aaa; text-transform: uppercase; font-weight: bold; }
+        .sched-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; border: 1px solid #222; margin-bottom: 10px; align-items: end; }
+        .sched-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .sched-field.days-field { grid-column: span 2; min-width: 220px; }
+        .sched-field label { font-size: 0.6rem; color: #aaa; text-transform: uppercase; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .sched-field input, .sched-field select { background: #08080c; border: 1px solid #333; color: #fff; padding: 6px; border-radius: 4px; font-size: 0.72rem; font-family: 'Inter', sans-serif; width: 100%; box-sizing: border-box; }
-        .days-selector { display: flex; gap: 3px; align-items: center; }
-        .day-btn { background: #1c1c22; border: 1px solid #333; color: #777; font-size: 0.62rem; font-weight: bold; padding: 5px 0; flex: 1; text-align: center; border-radius: 4px; cursor: pointer; user-select: none; }
-        .day-btn.active { background: rgba(0,255,170,0.18); color: var(--accent); border-color: var(--accent); }
-        .sched-list { list-style: none; margin: 0; padding: 0; max-height: 205px; overflow-y: auto; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 6px; }
+        .days-selector { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-items: center; width: 100%; }
+        .day-btn { background: #1c1c22; border: 1px solid #333; color: #777; font-size: 0.64rem; font-weight: 800; padding: 6px 0; text-align: center; border-radius: 4px; cursor: pointer; user-select: none; transition: 0.15s; }
+        .day-btn.active { background: rgba(0,255,170,0.2); color: var(--accent); border-color: var(--accent); }
+        .sched-list { list-style: none; margin: 0; padding: 0; max-height: 215px; overflow-y: auto; background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 6px; }
         .sched-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #202026; font-size: 0.7rem; }
         .sched-item.running { background: rgba(0,255,170,0.12); border-left: 3px solid var(--accent); }
+        .sched-item.queued { background: rgba(255,179,0,0.10); border-left: 3px solid var(--warning); }
         .sched-item.disabled-item { opacity: 0.45; }
         .type-badge { padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
         .type-schedule { background: #1e3a8a; color: #93c5fd; }
@@ -140,12 +154,13 @@
         .type-filler { background: #374151; color: #d1d5db; }
 
         /* --- MATRIZ DE PROCESAMIENTO --- */
-        .matrix-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        .matrix-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
         .matrix-row { display: flex; flex-direction: column; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; border: 1px solid #222; }
-        .matrix-row label { font-size: 0.65rem; color: #aaa; margin-bottom: 4px; text-transform: uppercase; font-weight: bold; }
+        .matrix-row.vocal-fix-box { border-color: rgba(0, 255, 170, 0.35); background: rgba(0, 255, 170, 0.03); }
+        .matrix-row label { font-size: 0.65rem; color: #aaa; margin-bottom: 4px; text-transform: uppercase; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
         .matrix-row select, .matrix-row input[type="range"] { width: 100%; background: #111; color: #fff; border: 1px solid #333; padding: 6px; border-radius: 4px; font-family: 'Inter', sans-serif; font-size: 0.75rem;}
         .matrix-slider-group { display: flex; align-items: center; gap: 8px; }
-        .matrix-val { font-size: 0.65rem; color: var(--accent); width: 35px; text-align: right; }
+        .matrix-val { font-size: 0.65rem; color: var(--accent); width: 42px; text-align: right; flex-shrink: 0; }
     </style>
 </head>
 <body>
@@ -465,6 +480,7 @@
                     <canvas class="vu-meter" id="vu-mas" width="10" height="120"></canvas>
                     <input type="range" id="v-mas" class="fader" min="0" max="1" step="0.01" value="0.9" oninput="updateGains()">
                 </div>
+                <button class="btn-duck" id="btn-mon-mic" onclick="toggleLocalVoiceMonitor()" title="Evita retorno con micro-retardo (efecto metálico) en tus altavoces/cascos locales. La antena siempre recibe tu voz limpia.">MON. VOZ LOCAL: OFF</button>
             </div>
             
             <!-- CROSSFADER A/B + CONTROL RÁPIDO DECK C -->
@@ -505,14 +521,14 @@
             <div class="sub-panel">
                 <h3>
                     <span><i class="fas fa-calendar-alt"></i> Parrilla de Emisión 24/7 (Programador Automático)</span>
-                    <span style="font-size: 0.65rem; color: #aaa; font-weight: normal;">Huso: Elche (Europe/Madrid)</span>
+                    <span style="font-size: 0.63rem; color: #aaa; font-weight: normal;">Prioridad: LIVE / STUDIO &gt; NEWS &gt; AD &gt; SCHEDULE &gt; FILLER</span>
                 </h3>
 
                 <div class="sched-toolbar">
                     <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                        <button class="btn btn-duck" id="btn-sched-auto" onclick="toggleScheduler247()" style="margin: 0; padding: 6px 12px; font-size: 0.72rem;">EMISIÓN 24/7: OFF</button>
-                        <button class="btn btn-duck active" id="btn-sched-autoant" onclick="toggleSchedAutoAntenna()" style="margin: 0; padding: 6px 10px; font-size: 0.68rem;" title="Conecta y mantiene activa la antena automáticamente hacia el mismo receptor cuando la parrilla 24/7 está encendida">AUTO-ANTENA: ON</button>
-                        <button class="btn" onclick="stopActiveScheduledEvent()" style="padding: 5px 10px; font-size: 0.68rem; color: var(--warning);" title="Detener bloque automático actual"><i class="fas fa-stop"></i> Cortar Bloque</button>
+                        <button class="btn btn-duck" id="btn-sched-auto" onclick="toggleScheduler247()" style="margin: 0; padding: 6px 12px; font-size: 0.72rem;" title="Activa la parrilla horaria y el salvavidas 24/7 cuando no hay nada en emisión">SALVAVIDAS 24/7: OFF</button>
+                        <button class="btn btn-duck active" id="btn-sched-autoant" onclick="toggleSchedAutoAntenna()" style="margin: 0; padding: 6px 10px; font-size: 0.68rem;" title="Conecta la antena automáticamente si el código de seguridad está desbloqueado">AUTO-ANTENA: ON</button>
+                        <button class="btn" onclick="stopActiveScheduledEvent()" style="padding: 5px 10px; font-size: 0.68rem; color: var(--warning);" title="Detener bloque automático actual y pasar al siguiente en cola si existe"><i class="fas fa-stop"></i> Cortar Bloque</button>
                     </div>
                     <div class="sched-status-box">
                         <div class="sched-now" id="sched-now-label">● En espera de automatización 24/7</div>
@@ -527,15 +543,15 @@
                     </div>
 
                     <div class="sched-field">
-                        <label>Tipo (Type)</label>
+                        <label>Tipo (Jerarquía)</label>
                         <select id="sch-type" onchange="onSchedTypeChange()">
                             <option value="schedule">SCHEDULE (Programa)</option>
+                            <option value="news">NEWS (Noticias - Antes de Prog.)</option>
+                            <option value="ad">AD (Anuncio - Tras Noticias)</option>
                             <option value="burner">BURNER (Jingle / Cuña)</option>
-                            <option value="studio">STUDIO (Estudio Directo)</option>
-                            <option value="ad">AD (Anuncio)</option>
-                            <option value="news">NEWS (Noticias :00 / :30)</option>
-                            <option value="live">LIVE (Conexión Directo)</option>
-                            <option value="filler">FILLER (Relleno 24/7)</option>
+                            <option value="live">LIVE (Directo - Prioridad Máx.)</option>
+                            <option value="studio">STUDIO (Estudio - Prioridad Máx.)</option>
+                            <option value="filler">FILLER (Salvavidas Relleno 24/7)</option>
                         </select>
                     </div>
 
@@ -546,7 +562,7 @@
                             <option value="hourly_00">En Punto (:00 cada hora)</option>
                             <option value="hourly_30">Y Media (:30 cada hora)</option>
                             <option value="hourly_both">En Punto e Y Media (:00 y :30)</option>
-                            <option value="continuous">Continuo (Solo Filler)</option>
+                            <option value="continuous">Continuo (Solo Salvavidas Filler)</option>
                         </select>
                     </div>
 
@@ -557,25 +573,25 @@
 
                     <div class="sched-field">
                         <label>Duración (HH:MM:SS)</label>
-                        <input type="text" id="sch-duration" value="00:05:00" placeholder="00:05:00">
+                        <input type="text" id="sch-duration" value="00:05:00" placeholder="00:05:00" title="Si subes un archivo de audio se calcula automáticamente su duración exacta, o puedes ajustarla aquí">
                     </div>
 
-                    <div class="sched-field" style="min-width: 175px;">
-                        <label>Días Semana (o Fecha Fija)</label>
+                    <div class="sched-field days-field">
+                        <label>Días de Emisión (Lunes a Domingo)</label>
                         <div class="days-selector" id="sch-days">
-                            <div class="day-btn active" data-d="1" onclick="toggleDayBtn(this)">L</div>
-                            <div class="day-btn active" data-d="2" onclick="toggleDayBtn(this)">M</div>
-                            <div class="day-btn active" data-d="3" onclick="toggleDayBtn(this)">X</div>
-                            <div class="day-btn active" data-d="4" onclick="toggleDayBtn(this)">J</div>
-                            <div class="day-btn active" data-d="5" onclick="toggleDayBtn(this)">V</div>
-                            <div class="day-btn active" data-d="6" onclick="toggleDayBtn(this)">S</div>
-                            <div class="day-btn active" data-d="0" onclick="toggleDayBtn(this)">D</div>
+                            <div class="day-btn active" data-d="1" onclick="toggleDayBtn(this)" title="Lunes">L</div>
+                            <div class="day-btn active" data-d="2" onclick="toggleDayBtn(this)" title="Martes">M</div>
+                            <div class="day-btn active" data-d="3" onclick="toggleDayBtn(this)" title="Miércoles">X</div>
+                            <div class="day-btn active" data-d="4" onclick="toggleDayBtn(this)" title="Jueves">J</div>
+                            <div class="day-btn active" data-d="5" onclick="toggleDayBtn(this)" title="Viernes">V</div>
+                            <div class="day-btn active" data-d="6" onclick="toggleDayBtn(this)" title="Sábado">S</div>
+                            <div class="day-btn active" data-d="0" onclick="toggleDayBtn(this)" title="Domingo">D</div>
                         </div>
                     </div>
 
                     <div class="sched-field">
-                        <label>Fecha Específica (Opc.)</label>
-                        <input type="date" id="sch-date" title="Si se deja vacío se repite los días marcados cada semana">
+                        <label>Fecha Fija (Opcional)</label>
+                        <input type="date" id="sch-date" title="Si eliges una fecha concreta, solo sonará ese día exacto. Si lo dejas vacío, se repite en los días L-D marcados.">
                     </div>
 
                     <div class="sched-field">
@@ -597,12 +613,12 @@
 
                     <div class="sched-field" id="sch-src-file-wrap">
                         <label>Seleccionar Audio</label>
-                        <input type="file" id="sch-file" accept="audio/*,video/*" style="padding: 3px; font-size: 0.65rem;">
+                        <input type="file" id="sch-file" accept="audio/*,video/*" onchange="autoDetectSchedFileDuration(this)" style="padding: 3px; font-size: 0.65rem;">
                     </div>
 
                     <div class="sched-field" id="sch-src-pl-wrap" style="display:none;">
                         <label>Pista de Playlist</label>
-                        <select id="sch-pl-select">
+                        <select id="sch-pl-select" onchange="autoDetectSchedPlaylistDuration()">
                             <option value="auto_rotate">Rotación Automática Playlist</option>
                         </select>
                     </div>
@@ -679,41 +695,66 @@
                             <option value="32">32 kbps</option>
                             <option value="64">64 kbps</option>
                             <option value="96">96 kbps</option>
-                            <option value="129" selected>129 kbps (Estándar)</option>
+                            <option value="129">129 kbps (Estándar)</option>
+                            <option value="192" selected>192 kbps (Voz Natural HQ)</option>
                             <option value="256">256 kbps</option>
                             <option value="512">512 kbps</option>
                         </select>
                     </div>
                     
                     <div class="matrix-row">
-                        <label>Ecualizador 3 Bandas</label>
+                        <label>Ecualizador Máster 3 Bandas</label>
                         <div class="matrix-slider-group">
-                            <span style="font-size:0.55rem; color:#888; width: 25px;">LOW</span>
+                            <span style="font-size:0.55rem; color:#888; width: 28px;">LOW</span>
                             <input type="range" id="mx-bass" min="-15" max="15" step="1" value="0" oninput="updateMatrix()">
                             <span id="mx-bass-val" class="matrix-val">0dB</span>
                         </div>
                         <div class="matrix-slider-group" style="margin-top: 4px;">
-                            <span style="font-size:0.55rem; color:#888; width: 25px;">MID</span>
+                            <span style="font-size:0.55rem; color:#888; width: 28px;">MID</span>
                             <input type="range" id="mx-mid" min="-15" max="15" step="1" value="0" oninput="updateMatrix()">
                             <span id="mx-mid-val" class="matrix-val">0dB</span>
                         </div>
                         <div class="matrix-slider-group" style="margin-top: 4px;">
-                            <span style="font-size:0.55rem; color:#888; width: 25px;">HIGH</span>
+                            <span style="font-size:0.55rem; color:#888; width: 28px;">HIGH</span>
                             <input type="range" id="mx-treble" min="-15" max="15" step="1" value="0" oninput="updateMatrix()">
                             <span id="mx-treble-val" class="matrix-val">0dB</span>
                         </div>
                     </div>
+
                     <div class="matrix-row">
-                        <label>Compresor / Limitador</label>
+                        <label>Compresor / Limitador Máster</label>
                         <div class="matrix-slider-group">
                             <span style="font-size:0.55rem; color:#888; width: 35px;">THRES</span>
-                            <input type="range" id="mx-lim-thres" min="-24" max="0" step="1" value="-2" oninput="updateMatrix()">
-                            <span id="mx-lim-thres-val" class="matrix-val">-2dB</span>
+                            <input type="range" id="mx-lim-thres" min="-24" max="0" step="1" value="-3" oninput="updateMatrix()">
+                            <span id="mx-lim-thres-val" class="matrix-val">-3dB</span>
                         </div>
                         <div class="matrix-slider-group" style="margin-top: 4px;">
                             <span style="font-size:0.55rem; color:#888; width: 35px;">RATIO</span>
-                            <input type="range" id="mx-lim-ratio" min="1" max="20" step="1" value="10" oninput="updateMatrix()">
-                            <span id="mx-lim-ratio-val" class="matrix-val">10:1</span>
+                            <input type="range" id="mx-lim-ratio" min="1" max="20" step="1" value="6" oninput="updateMatrix()">
+                            <span id="mx-lim-ratio-val" class="matrix-val">6:1</span>
+                        </div>
+                    </div>
+
+                    <!-- NUEVO MÓDULO REGULADOR DE VOCES ANTI-METÁLICO (MIC + MÓVILES 1-6) -->
+                    <div class="matrix-row vocal-fix-box" style="grid-column: span 2;">
+                        <label>
+                            <span><i class="fas fa-microphone-alt" style="color:var(--accent);"></i> Corrector Vocal Anti-Metálico (Micrófono y Móviles)</span>
+                            <button onclick="resetVocalProcessor()" style="background:#1c1c22; color:var(--accent); border:1px solid #333; border-radius:4px; font-size:0.55rem; padding:2px 6px; cursor:pointer;">ÓPTIMO RADIO</button>
+                        </label>
+                        <div class="matrix-slider-group">
+                            <span style="font-size:0.55rem; color:#ccc; width: 92px;" title="Elimina la resonancia nasal/metálica entre 2.8 kHz y 4.2 kHz típica de códecs y micros">ANTI-METÁLICO</span>
+                            <input type="range" id="vx-demetal" min="0" max="14" step="0.5" value="4.5" oninput="updateVocalProcessor()">
+                            <span id="vx-demetal-val" class="matrix-val">-4.5dB</span>
+                        </div>
+                        <div class="matrix-slider-group" style="margin-top: 4px;">
+                            <span style="font-size:0.55rem; color:#ccc; width: 92px;" title="Añade cuerpo cálido de estudio (185 Hz) para compensar voces finas o telefónicas">CALIDEZ / CUERPO</span>
+                            <input type="range" id="vx-warmth" min="-6" max="10" step="0.5" value="2.5" oninput="updateVocalProcessor()">
+                            <span id="vx-warmth-val" class="matrix-val">+2.5dB</span>
+                        </div>
+                        <div class="matrix-slider-group" style="margin-top: 4px;">
+                            <span style="font-size:0.55rem; color:#ccc; width: 92px;" title="Suaviza sibilancias agudas y artefactos digitales de unidades móviles (De-Esser / Seda)">SUAVIZADO AGUDO</span>
+                            <input type="range" id="vx-smooth" min="0" max="12" step="0.5" value="3" oninput="updateVocalProcessor()">
+                            <span id="vx-smooth-val" class="matrix-val">-3.0dB</span>
                         </div>
                     </div>
                 </div>
@@ -721,11 +762,27 @@
         </div>
     </div>
 
-    <!-- LATERAL: CONTROLES DE EMISIÓN -->
+    <!-- LATERAL: CÓDIGO DE SEGURIDAD + CONTROLES DE EMISIÓN -->
     <div class="sidebar">
         <div class="mixer" style="grid-template-columns: 1fr; gap: 8px; overflow-x: visible;">
+            <!-- BLOQUEO DE SEGURIDAD ENCIMA DE TRANSMISIÓN REDUNDANTE -->
+            <h3>🔐 Acceso de Antena</h3>
+            <div class="auth-box" id="ant-auth-box">
+                <div class="auth-input-row">
+                    <input type="password" id="ant-pass-input" class="auth-input" placeholder="Código antena..." autocomplete="off" oninput="verifyAntennaCode(false)" onkeydown="if(event.key==='Enter') verifyAntennaCode(true)">
+                    <button class="btn" onclick="togglePassVisibility()" title="Mostrar / Ocultar código" style="padding: 6px 8px; font-size: 0.72rem;"><i class="fas fa-eye" id="ant-eye-icon"></i></button>
+                    <button class="btn" id="btn-lock-ant" onclick="lockOrUnlockAntenna()" title="Validar o Bloquear Antena" style="padding: 6px 9px; font-size: 0.72rem; color: var(--accent);"><i class="fas fa-unlock-alt" id="ant-lock-icon"></i></button>
+                </div>
+                <div class="auth-status" id="ant-auth-status">
+                    <span><i class="fas fa-lock"></i> ANTENA PROTEGIDA</span>
+                    <span style="font-size:0.58rem; opacity:0.7;">REQ. CLAVE</span>
+                </div>
+            </div>
+
+            <hr style="width:100%; border:0; border-top:1px solid #333; margin: 3px 0;">
+
             <h3>📡 Transmisión Redundante</h3>
-            <button class="btn btn-live" id="b-live" onclick="toggleLive()">CONECTAR ANTENA</button>
+            <button class="btn btn-live locked-ant" id="b-live" onclick="toggleLive()">🔒 CONECTAR ANTENA</button>
             <button class="btn btn-init-system" id="btn-init-private" onclick="initPrivateServer()">INICIAR SISTEMA (SERVIDOR PRIVADO)</button>
             <button class="btn-refresh-conn" id="btn-refresh-links" onclick="refreshAllConnections(true)" title="Refresca las señales Pública y Privada manteniendo las conexiones de audio activas sin recargar la página">
                 <i class="fas fa-sync-alt" id="refresh-icon"></i> <span id="refresh-label">REFRESCAR CONEXIONES</span>
@@ -760,6 +817,10 @@
     const PRIVATE_SERVER_HOST = 'maitino-peer-server.onrender.com';
     const NUM_MOVILES = 6;
 
+    // CÓDIGO DE SEGURIDAD FÁCIL DE MEMORIZAR PARA CONECTAR LA ANTENA
+    const ANTENNA_ACCESS_CODE = 'MAITINO24';
+    let isAntennaUnlocked = false;
+
     const ICE_CONFIG = {
         iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
@@ -770,8 +831,13 @@
     };
 
     let audioCtx, masterGain, musicBus, abAutoDuckGain, duckingGain, liveGain, liveDest, analyzer, limiter;
-    let monitorMasterGain, voiceDuckBus, voiceDuckAnalyzer;
+    let monitorMasterGain, monitorMusicOnlyBus, localVoiceMonitorGain, localMonitorVoiceEnabled = false;
+    let voiceDuckBus, voiceDuckAnalyzer;
     let micMovBus, recSilentGain;
+
+    // Bus y Nodos del Procesador Vocal Anti-Metálico (para Micrófono y Unidades Móviles 1-6)
+    let vocalProcIn, vocalHpfNode, vocalWarmthNode, vocalDeMetalNode, vocalDeMetalNode2, vocalSmoothNode, vocalProcOut;
+
     let mic1Gain, mic1Comp, mic1Trim, mic1PFL, micStream = null, micReady = false;
     let movGains = [], movTrims = [], movPFLs = [], movSources = new Array(NUM_MOVILES + 1).fill(null);
 
@@ -826,14 +892,110 @@
 
     let pipsEnabled = true, lastPipSec = -1;
 
-    // Estado de la Parrilla 24/7
+    // Estado de la Parrilla 24/7 y Cola Jerárquica
     let isSchedulerActive = false;
     let schedAutoAntenna = true;
     let scheduleEvents = [];
     let schedFilesMemory = {};
-    let activeSchedState = null; // { event, endTimeMs, deck, isOverlay }
+    let activeSchedState = null; // { event, startTimeMs, endTimeMs, deck, isOverlay }
+    let schedPendingQueue = [];  // Cola ordenada: ej. [NEWS, AD, SCHEDULE]
     let triggeredSlotsMap = {};
+    let lastCheckedSecOfDay = -1;
+    let lastCheckedDateStr = '';
     let lastFillerRotateIdx = -1;
+
+    // =========================================================================
+    // CONTROL DE CÓDIGO DE SEGURIDAD DE ANTENA
+    // =========================================================================
+    function updateAntennaLockUI(showError = false) {
+        const box = document.getElementById('ant-auth-box');
+        const status = document.getElementById('ant-auth-status');
+        const btnLive = document.getElementById('b-live');
+        const lockIcon = document.getElementById('ant-lock-icon');
+
+        box.classList.toggle('unlocked', isAntennaUnlocked);
+        box.classList.toggle('denied', showError && !isAntennaUnlocked);
+
+        if (isAntennaUnlocked) {
+            status.className = 'auth-status ok';
+            status.innerHTML = '<span><i class="fas fa-check-circle"></i> ACCESO AUTORIZADO</span><span style="font-size:0.58rem;">LISTO</span>';
+            lockIcon.className = 'fas fa-lock';
+            btnLive.classList.remove('locked-ant');
+            if (!isBroadcasting) {
+                btnLive.innerText = 'CONECTAR ANTENA';
+                btnLive.style.background = '#00e676';
+                btnLive.style.color = '#000';
+            }
+        } else {
+            if (showError) {
+                status.className = 'auth-status err';
+                status.innerHTML = '<span><i class="fas fa-times-circle"></i> CÓDIGO INCORRECTO</span><span style="font-size:0.58rem;">DENEGADO</span>';
+            } else {
+                status.className = 'auth-status';
+                status.innerHTML = '<span><i class="fas fa-lock"></i> ANTENA PROTEGIDA</span><span style="font-size:0.58rem; opacity:0.7;">REQ. CLAVE</span>';
+            }
+            lockIcon.className = 'fas fa-unlock-alt';
+            if (!isBroadcasting) {
+                btnLive.classList.add('locked-ant');
+                btnLive.innerText = '🔒 CONECTAR ANTENA';
+                btnLive.style.background = '';
+                btnLive.style.color = '';
+            }
+        }
+    }
+
+    function verifyAntennaCode(explicitAttempt = false) {
+        const input = document.getElementById('ant-pass-input');
+        const val = (input.value || '').trim().toUpperCase();
+        if (val === ANTENNA_ACCESS_CODE) {
+            isAntennaUnlocked = true;
+            updateAntennaLockUI(false);
+            return true;
+        } else {
+            if (!isBroadcasting) isAntennaUnlocked = false;
+            updateAntennaLockUI(explicitAttempt);
+            return false;
+        }
+    }
+
+    function lockOrUnlockAntenna() {
+        const input = document.getElementById('ant-pass-input');
+        if (isAntennaUnlocked) {
+            input.value = '';
+            if (!isBroadcasting) {
+                isAntennaUnlocked = false;
+                updateAntennaLockUI(false);
+            } else {
+                // Si está en el aire, permite bloquear el teclado para que nadie toque, o exige clave
+                isAntennaUnlocked = false;
+                updateAntennaLockUI(false);
+            }
+        } else {
+            verifyAntennaCode(true);
+        }
+    }
+
+    function togglePassVisibility() {
+        const input = document.getElementById('ant-pass-input');
+        const icon = document.getElementById('ant-eye-icon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    function ensureAntennaAuthorized(interactiveAlert = true) {
+        if (isAntennaUnlocked || verifyAntennaCode(true)) return true;
+        const input = document.getElementById('ant-pass-input');
+        if (interactiveAlert && input) {
+            input.focus();
+            updateAntennaLockUI(true);
+        }
+        return false;
+    }
 
     function loadStudioNotes() {
         try {
@@ -903,7 +1065,6 @@
         return `${String(hrs).padStart(2, '0')}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     }
 
-    // TEMPORIZADOR EN HH:MM:SS (SIN MILÉSIMAS)
     function startSw() {
         if (!swInterval) {
             swStartTime = Date.now() - swElapsedTime;
@@ -997,14 +1158,18 @@
         parts.forEach(p => { map[p.type] = p.value; });
         if (map.hour === '24') map.hour = '00';
         const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        const hNum = parseInt(map.hour, 10);
+        const mNum = parseInt(map.minute, 10);
+        const sNum = parseInt(map.second, 10);
         return {
             year: map.year,
             month: map.month,
             day: map.day,
             dateStr: `${map.year}-${map.month}-${map.day}`,
-            hour: parseInt(map.hour, 10),
-            minute: parseInt(map.minute, 10),
-            second: parseInt(map.second, 10),
+            hour: hNum,
+            minute: mNum,
+            second: sNum,
+            secOfDay: (hNum * 3600) + (mNum * 60) + sNum,
             hms: `${map.hour}:${map.minute}:${map.second}`,
             hm: `${map.hour}:${map.minute}`,
             dayOfWeek: wkMap[map.weekday] !== undefined ? wkMap[map.weekday] : now.getDay()
@@ -1071,18 +1236,38 @@
 
     function formatMinSec(seconds) {
         if (isNaN(seconds) || !isFinite(seconds) || seconds < 0) return "00:00:00";
-        let h = Math.floor(seconds / 3600);
-        let m = Math.floor((seconds % 3600) / 60);
-        let s = Math.floor(seconds % 60);
+        let total = Math.round(seconds);
+        let h = Math.floor(total / 3600);
+        let m = Math.floor((total % 3600) / 60);
+        let s = Math.floor(total % 60);
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function normalizeTimeHMS(str) {
+        if (!str) return '12:00:00';
+        const parts = str.trim().split(':').map(n => Math.max(0, parseInt(n, 10) || 0));
+        const h = Math.min(23, parts[0] || 0);
+        const m = Math.min(59, parts[1] || 0);
+        const s = Math.min(59, parts[2] || 0);
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function parseTimeToSeconds(str) {
+        if (!str) return 0;
+        const parts = str.trim().split(':').map(n => Math.max(0, parseInt(n, 10) || 0));
+        if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+        if (parts.length === 2) return (parts[0] * 3600) + (parts[1] * 60); // HH:MM -> HH horas y MM minutos
+        return parts[0] || 0;
     }
 
     function parseDurationToSeconds(str) {
         if (!str) return 300;
-        const parts = str.trim().split(':').map(n => parseInt(n, 10) || 0);
-        if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
-        if (parts.length === 2) return (parts[0] * 60) + parts[1];
-        return Math.max(5, parts[0] || 60);
+        const parts = str.trim().split(':').map(n => Math.max(0, parseInt(n, 10) || 0));
+        let sec = 0;
+        if (parts.length === 3) sec = (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+        else if (parts.length === 2) sec = (parts[0] * 60) + parts[1]; // MM:SS
+        else sec = parts[0] || 60;
+        return Math.max(2, sec);
     }
 
     // =========================================================================
@@ -1128,7 +1313,7 @@
         aud.addEventListener('ended', () => {
             syncDeckPlayButton(id);
             if (activeSchedState && activeSchedState.deck === id && !aud.loop) {
-                finishScheduledDeckEvent();
+                advanceScheduleAfterEventFinish();
                 return;
             }
             if (isAutoPlay && (id === 'A' || id === 'B') && deckModes[id] !== 'url-live' && !aud.loop && !crossfadingInProgress) {
@@ -1200,18 +1385,19 @@
     }
 
     // =========================================================================
-    // MATRIZ N-1 Y ENLACES WEBRTC (RECEPTORES + 6 UNIDADES MÓVILES)
+    // MATRIZ N-1 Y ENLACES WEBRTC OPUS HQ (SIN ARTEFACTOS METÁLICOS DE VOZ)
     // =========================================================================
     function getTargetBitrateBps() {
-        const kbps = parseInt(document.getElementById('mx-bitrate').value, 10) || 129;
+        const kbps = parseInt(document.getElementById('mx-bitrate').value, 10) || 192;
         return Math.min(Math.max(kbps * 1000, 6000), 510000);
     }
 
+    // SDP Opus optimizado para Radio Broadcast: desactiva DTX y modo telefónico VoIP, fuerza 48kHz fullband CBR limpio
     function buildBroadcastSdp(sdp) {
         const bps = getTargetBitrateBps();
         const outMode = document.getElementById('mx-out').value;
         const stereoFlag = (outMode === 'mono') ? 0 : 1;
-        const opusParams = `minptime=10;useinbandfec=1;stereo=${stereoFlag};sprop-stereo=${stereoFlag};maxaveragebitrate=${bps}`;
+        const opusParams = `minptime=10;ptime=20;useinbandfec=1;usedtx=0;cbr=1;maxplaybackrate=48000;sprop-maxcapturerate=48000;stereo=${stereoFlag};sprop-stereo=${stereoFlag};maxaveragebitrate=${bps}`;
         if (/minptime=10;useinbandfec=1/.test(sdp)) {
             return sdp.replace(/minptime=10;useinbandfec=1[^\r\n]*/g, opusParams);
         }
@@ -1228,6 +1414,8 @@
                     const params = sender.getParameters();
                     if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
                     params.encodings[0].maxBitrate = bps;
+                    params.encodings[0].priority = 'high';
+                    params.encodings[0].networkPriority = 'high';
                     sender.setParameters(params).catch(() => {});
                 }
             });
@@ -1468,6 +1656,13 @@
                 streamArrived = true;
                 clearTimeout(handshakeGuard);
 
+                // Desactivar cualquier filtro automático del navegador sobre la pista entrante
+                remoteStream.getAudioTracks().forEach(t => {
+                    if (t.applyConstraints) {
+                        t.applyConstraints({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }).catch(() => {});
+                    }
+                });
+
                 const audioMovil = document.getElementById('remote-audio-' + assignedSlot);
                 if (audioMovil.srcObject !== remoteStream) {
                     audioMovil.srcObject = remoteStream;
@@ -1554,7 +1749,8 @@
         attachPeerStudioHandlers(peerPublic, 'pub');
     }
 
-    async function initPrivateServer() {
+    async function initPrivateServer(skipCodeCheck = false) {
+        if (!skipCodeCheck && !ensureAntennaAuthorized(true)) return;
         await init();
         const btnInit = document.getElementById('btn-init-private');
         fetch(`https://${PRIVATE_SERVER_HOST}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
@@ -1598,7 +1794,7 @@
                 setTimeout(() => {
                     if (peerPrivate) { try { peerPrivate.destroy(); } catch (e) {} peerPrivate = null; }
                     privateServerInit = false;
-                    initPrivateServer();
+                    initPrivateServer(true);
                 }, 4500);
             } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
                 setTimeout(() => {
@@ -1637,6 +1833,10 @@
     }
 
     async function refreshAllConnections(isManual = false) {
+        if (isManual && !isBroadcasting && !publicServerInit && !privateServerInit) {
+            if (!ensureAntennaAuthorized(true)) return;
+        }
+
         const btn = document.getElementById('btn-refresh-links');
         const icon = document.getElementById('refresh-icon');
         const label = document.getElementById('refresh-label');
@@ -1657,11 +1857,15 @@
             liveDest.stream.getAudioTracks().forEach(t => { t.enabled = true; });
         }
 
-        if (!peerPublic || peerPublic.destroyed) await initPublicServer();
-        else refreshSinglePeerSignaling(peerPublic, isManual);
+        if (publicServerInit || isBroadcasting) {
+            if (!peerPublic || peerPublic.destroyed) await initPublicServer();
+            else refreshSinglePeerSignaling(peerPublic, isManual);
+        }
 
-        if (!peerPrivate || peerPrivate.destroyed) await initPrivateServer();
-        else refreshSinglePeerSignaling(peerPrivate, isManual);
+        if (privateServerInit || isBroadcasting) {
+            if (!peerPrivate || peerPrivate.destroyed) await initPrivateServer(true);
+            else refreshSinglePeerSignaling(peerPrivate, isManual);
+        }
 
         const liveTrack = liveDest && liveDest.stream ? liveDest.stream.getAudioTracks()[0] : null;
         Object.keys(activeListenerCalls).forEach(key => {
@@ -1722,17 +1926,17 @@
     }
 
     setInterval(() => {
-        if (publicServerInit || privateServerInit || isBroadcasting || isSchedulerActive) refreshAllConnections(false);
+        if (publicServerInit || privateServerInit || isBroadcasting) refreshAllConnections(false);
     }, 12000);
 
     setInterval(() => {
-        if (privateServerInit || isBroadcasting || isSchedulerActive) {
+        if (privateServerInit || isBroadcasting) {
             fetch(`https://${PRIVATE_SERVER_HOST}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
         }
     }, 40000);
 
     window.addEventListener('online', () => {
-        if (publicServerInit || privateServerInit || isBroadcasting || isSchedulerActive) refreshAllConnections(true);
+        if (publicServerInit || privateServerInit || isBroadcasting) refreshAllConnections(false);
     });
 
     window.addEventListener('beforeunload', () => {
@@ -1741,7 +1945,7 @@
     });
 
     // =========================================================================
-    // MOTOR DE AUDIO CON BUSES MIX-MINUS (N-1) PARA MÓVILES 1 A 6 + DECKS A/B/C
+    // MOTOR DE AUDIO NATURAL (SIN SONIDO METÁLICO, CAPTURA MONO REAL A ESTÉREO CENTRADO)
     // =========================================================================
     async function connectMicrophone() {
         if (!audioCtx || micReady) return;
@@ -1749,12 +1953,35 @@
         try {
             let stream1;
             try {
+                // Captura pura sin filtros DSP robóticos de navegador y sin forzar pseudo-estéreo desfasado (channelCount: 1 centrado limpio)
                 stream1 = await navigator.mediaDevices.getUserMedia({
-                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: 48000, latency: { ideal: 0.01 }, channelCount: 2 }
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        googEchoCancellation: false,
+                        googAutoGainControl: false,
+                        googNoiseSuppression: false,
+                        googHighpassFilter: false,
+                        sampleRate: 48000,
+                        channelCount: { ideal: 1 }
+                    }
                 });
             } catch (constraintErr) {
                 stream1 = await navigator.mediaDevices.getUserMedia({ audio: true });
             }
+
+            // Asegurar que la pista de audio tenga desactivado cualquier procesado residual
+            stream1.getAudioTracks().forEach(track => {
+                if (track.applyConstraints) {
+                    track.applyConstraints({
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    }).catch(() => {});
+                }
+            });
+
             micStream = stream1;
             const mSrc1 = audioCtx.createMediaStreamSource(stream1);
             mSrc1.connect(mic1Trim);
@@ -1769,6 +1996,46 @@
             bMic.classList.add('off');
             bMic.innerText = "SIN MIC";
         }
+    }
+
+    function toggleLocalVoiceMonitor() {
+        localMonitorVoiceEnabled = !localMonitorVoiceEnabled;
+        const b = document.getElementById('btn-mon-mic');
+        b.classList.toggle('active', localMonitorVoiceEnabled);
+        b.innerText = localMonitorVoiceEnabled ? 'MON. VOZ LOCAL: ON' : 'MON. VOZ LOCAL: OFF';
+        if (isInit && localVoiceMonitorGain) {
+            localVoiceMonitorGain.gain.setTargetAtTime(localMonitorVoiceEnabled ? 1.0 : 0.0, audioCtx.currentTime, 0.02);
+        }
+    }
+
+    function updateVocalProcessor() {
+        const demetalVal = parseFloat(document.getElementById('vx-demetal').value) || 0;
+        const warmthVal = parseFloat(document.getElementById('vx-warmth').value) || 0;
+        const smoothVal = parseFloat(document.getElementById('vx-smooth').value) || 0;
+
+        document.getElementById('vx-demetal-val').innerText = (demetalVal > 0 ? '-' : '') + demetalVal.toFixed(1) + 'dB';
+        document.getElementById('vx-warmth-val').innerText = (warmthVal >= 0 ? '+' : '') + warmthVal.toFixed(1) + 'dB';
+        document.getElementById('vx-smooth-val').innerText = (smoothVal > 0 ? '-' : '') + smoothVal.toFixed(1) + 'dB';
+
+        if (!isInit) return;
+        const now = audioCtx.currentTime;
+
+        // 1. Atenuación quirúrgica de resonancia metálica / nasal (3.15 kHz + armónico de 4.6 kHz)
+        vocalDeMetalNode.gain.setTargetAtTime(-demetalVal, now, 0.02);
+        vocalDeMetalNode2.gain.setTargetAtTime(-(demetalVal * 0.6), now, 0.02);
+
+        // 2. Cuerpo cálido de locución (185 Hz)
+        vocalWarmthNode.gain.setTargetAtTime(warmthVal, now, 0.02);
+
+        // 3. Suavizado de aspereza/sibilancia alta (7.2 kHz shelf suave)
+        vocalSmoothNode.gain.setTargetAtTime(-smoothVal, now, 0.02);
+    }
+
+    function resetVocalProcessor() {
+        document.getElementById('vx-demetal').value = 4.5;
+        document.getElementById('vx-warmth').value = 2.5;
+        document.getElementById('vx-smooth').value = 3.0;
+        updateVocalProcessor();
     }
 
     async function init() {
@@ -1793,9 +2060,46 @@
             recSilentGain.gain.value = 0.0;
             recSilentGain.connect(audioCtx.destination);
 
-            eqBassNode = audioCtx.createBiquadFilter(); eqBassNode.type = 'lowshelf'; eqBassNode.frequency.value = 250;
-            eqMidNode = audioCtx.createBiquadFilter(); eqMidNode.type = 'peaking'; eqMidNode.frequency.value = 1000; eqMidNode.Q.value = 1.0;
-            eqTrebleNode = audioCtx.createBiquadFilter(); eqTrebleNode.type = 'highshelf'; eqTrebleNode.frequency.value = 4000;
+            // CADENA VOCAL ANTI-METÁLICA (Aplica a Micrófono y Unidades Móviles 1..6)
+            vocalProcIn = audioCtx.createGain();
+            vocalHpfNode = audioCtx.createBiquadFilter();
+            vocalHpfNode.type = 'highpass';
+            vocalHpfNode.frequency.value = 75; // Limpia retumbos graves sin quitar cuerpo
+            vocalHpfNode.Q.value = 0.707;
+
+            vocalWarmthNode = audioCtx.createBiquadFilter();
+            vocalWarmthNode.type = 'peaking';
+            vocalWarmthNode.frequency.value = 185; // Cuerpo cálido radiofónico
+            vocalWarmthNode.Q.value = 0.85;
+
+            vocalDeMetalNode = audioCtx.createBiquadFilter();
+            vocalDeMetalNode.type = 'peaking';
+            vocalDeMetalNode.frequency.value = 3150; // Zona principal de timbre metálico/robótico
+            vocalDeMetalNode.Q.value = 1.5;
+
+            vocalDeMetalNode2 = audioCtx.createBiquadFilter();
+            vocalDeMetalNode2.type = 'peaking';
+            vocalDeMetalNode2.frequency.value = 4650; // Segundo armónico metálico de códecs móviles
+            vocalDeMetalNode2.Q.value = 1.8;
+
+            vocalSmoothNode = audioCtx.createBiquadFilter();
+            vocalSmoothNode.type = 'highshelf';
+            vocalSmoothNode.frequency.value = 7200; // De-Esser / Seda en agudos
+
+            vocalProcOut = audioCtx.createGain();
+            vocalProcOut.gain.value = 1.0;
+
+            vocalProcIn.connect(vocalHpfNode);
+            vocalHpfNode.connect(vocalWarmthNode);
+            vocalWarmthNode.connect(vocalDeMetalNode);
+            vocalDeMetalNode.connect(vocalDeMetalNode2);
+            vocalDeMetalNode2.connect(vocalSmoothNode);
+            vocalSmoothNode.connect(vocalProcOut);
+
+            // CADENA MÁSTER DE EMISIÓN
+            eqBassNode = audioCtx.createBiquadFilter(); eqBassNode.type = 'lowshelf'; eqBassNode.frequency.value = 220;
+            eqMidNode = audioCtx.createBiquadFilter(); eqMidNode.type = 'peaking'; eqMidNode.frequency.value = 1100; eqMidNode.Q.value = 0.9;
+            eqTrebleNode = audioCtx.createBiquadFilter(); eqTrebleNode.type = 'highshelf'; eqTrebleNode.frequency.value = 4500;
             bwHpNode = audioCtx.createBiquadFilter(); bwHpNode.type = 'allpass';
             bwFilterNode = audioCtx.createBiquadFilter(); bwFilterNode.type = 'allpass';
 
@@ -1810,8 +2114,13 @@
             monoSumGain = audioCtx.createGain(); monoSumGain.gain.value = 0.5;
             invPhaseGain = audioCtx.createGain(); invPhaseGain.gain.value = -1.0;
 
+            // Compresor/Limitador Máster transparente (knee suave y release natural para evitar distorsión metálica en picos)
             limiter = audioCtx.createDynamicsCompressor();
-            limiter.threshold.value = -2.0; limiter.knee.value = 0; limiter.ratio.value = 10; limiter.attack.value = 0.003;
+            limiter.threshold.value = -3.0;
+            limiter.knee.value = 6.0;
+            limiter.ratio.value = 6.0;
+            limiter.attack.value = 0.008;
+            limiter.release.value = 0.18;
 
             musicBus = audioCtx.createGain();
             abAutoDuckGain = audioCtx.createGain();
@@ -1825,37 +2134,55 @@
             liveGain = audioCtx.createGain();
             liveGain.gain.value = isBroadcasting ? 1 : 0;
 
+            // Separación de Monitor Local: Música suena siempre en local, Voz solo si se activa MON. VOZ LOCAL (evita comb-filtering metálico en cascos)
             monitorMasterGain = audioCtx.createGain();
             monitorMasterGain.gain.value = 1.0;
+            monitorMusicOnlyBus = audioCtx.createGain();
+            monitorMusicOnlyBus.gain.value = 0.9;
+            localVoiceMonitorGain = audioCtx.createGain();
+            localVoiceMonitorGain.gain.value = localMonitorVoiceEnabled ? 1.0 : 0.0;
 
             voiceDuckBus = audioCtx.createGain();
             voiceDuckAnalyzer = audioCtx.createAnalyser();
             voiceDuckAnalyzer.fftSize = 512;
             voiceDuckBus.connect(voiceDuckAnalyzer);
 
+            // Ruteo hacia Máster de Transmisión / Grabación
             duckingGain.connect(masterGain);
+            vocalProcOut.connect(masterGain);
+            vocalProcOut.connect(micMovBus);
+
+            // Ruteo hacia Monitorización Local de Estudio (sin desfase de micro)
+            duckingGain.connect(monitorMusicOnlyBus);
+            vocalProcOut.connect(localVoiceMonitorGain);
+            localVoiceMonitorGain.connect(monitorMusicOnlyBus);
+            monitorMusicOnlyBus.connect(monitorMasterGain);
+            monitorMasterGain.connect(audioCtx.destination);
+
             masterGain.connect(eqBassNode);
             eqBassNode.connect(eqMidNode);
             eqMidNode.connect(eqTrebleNode);
             eqTrebleNode.connect(bwHpNode);
             bwHpNode.connect(bwFilterNode);
 
-            limiter.connect(monitorMasterGain);
-            monitorMasterGain.connect(audioCtx.destination);
             limiter.connect(masterDest);
             limiter.connect(liveGain);
             liveGain.connect(liveDest);
 
+            // Canal Micrófono Estudio con compresión suave de broadcast (sin aplastar armónicos)
             mic1Trim = audioCtx.createGain(); mic1Trim.gain.value = 1;
             mic1Gain = audioCtx.createGain(); mic1Gain.gain.value = 0.8;
             mic1PFL = audioCtx.createGain(); mic1PFL.gain.value = 0;
             mic1Comp = audioCtx.createDynamicsCompressor();
-            mic1Comp.threshold.value = -18; mic1Comp.ratio.value = 3;
+            mic1Comp.threshold.value = -16;
+            mic1Comp.knee.value = 12;
+            mic1Comp.ratio.value = 2.2;
+            mic1Comp.attack.value = 0.015;
+            mic1Comp.release.value = 0.22;
 
             mic1Trim.connect(mic1Comp);
             mic1Comp.connect(mic1Gain);
-            mic1Gain.connect(masterGain);
-            mic1Gain.connect(micMovBus);
+            mic1Gain.connect(vocalProcIn);
             mic1Gain.connect(voiceDuckBus);
             mic1Trim.connect(mic1PFL).connect(pflDest);
 
@@ -1878,8 +2205,7 @@
                 movPFLs[i] = audioCtx.createGain(); movPFLs[i].gain.value = 0;
 
                 movTrims[i].connect(movGains[i]);
-                movGains[i].connect(masterGain);
-                movGains[i].connect(micMovBus);
+                movGains[i].connect(vocalProcIn); // Pasa por el corrector vocal anti-metálico
                 movGains[i].connect(voiceDuckBus);
                 movTrims[i].connect(movPFLs[i]).connect(pflDest);
             }
@@ -1896,10 +2222,11 @@
                 }
 
                 movRetComp[k] = audioCtx.createDynamicsCompressor();
-                movRetComp[k].threshold.value = -2.0;
-                movRetComp[k].knee.value = 0;
-                movRetComp[k].ratio.value = 10;
-                movRetComp[k].attack.value = 0.003;
+                movRetComp[k].threshold.value = -3.0;
+                movRetComp[k].knee.value = 6;
+                movRetComp[k].ratio.value = 6;
+                movRetComp[k].attack.value = 0.008;
+                movRetComp[k].release.value = 0.18;
 
                 movSendCleanGain[k] = audioCtx.createGain();
                 movSendCleanGain[k].gain.value = (movReturnModes[k] === 'master') ? 0.0 : 1.0;
@@ -1939,6 +2266,7 @@
             isInit = true;
             isInitializing = false;
 
+            updateVocalProcessor();
             updateMatrix();
             updateTrims();
             updateGains();
@@ -1984,6 +2312,7 @@
 
         const masVal = parseFloat(document.getElementById('v-mas').value);
         masterGain.gain.setTargetAtTime(masVal, now, 0.02);
+        if (monitorMusicOnlyBus) monitorMusicOnlyBus.gain.setTargetAtTime(masVal, now, 0.02);
         for (let k = 1; k <= NUM_MOVILES; k++) {
             if (movMinusMix[k]) movMinusMix[k].gain.setTargetAtTime(masVal, now, 0.02);
         }
@@ -2453,8 +2782,25 @@
     }
 
     // =========================================================================
-    // PARRILLA DE EMISIÓN 24/7 (INDEXEDDB + MOTOR HORARIO AUTOMÁTICO)
+    // PARRILLA DE EMISIÓN 24/7 EXACTA CON JERARQUÍA LÓGICA:
+    // Prioridad 1 (Suprema): LIVE y STUDIO -> Anulan/bloquean NEWS, AD, SCHEDULE y FILLER mientras duran.
+    // Prioridad 2 (Secuencia Horaria Exacta): NEWS -> AD / BURNER -> SCHEDULE.
+    // Prioridad 3 (Salvavidas 24/7): FILLER / Playlist solo cuando no hay absolutamente nada activo ni en cola.
     // =========================================================================
+    const TYPE_PRIORITY_RANK = {
+        live: 100,
+        studio: 95,
+        news: 80,
+        ad: 70,
+        burner: 65,
+        schedule: 50,
+        filler: 10
+    };
+
+    function isHighPriorityLiveOrStudio(ev) {
+        return Boolean(ev && (ev.type === 'live' || ev.type === 'studio'));
+    }
+
     function openSchedDB() {
         return new Promise((resolve, reject) => {
             const req = indexedDB.open('MaitinoScheduler247DB', 1);
@@ -2507,16 +2853,18 @@
 
     function persistScheduleMeta() {
         try {
-            localStorage.setItem('maitino_schedule_247_v1', JSON.stringify(scheduleEvents));
+            localStorage.setItem('maitino_schedule_247_v2', JSON.stringify(scheduleEvents));
         } catch (e) {}
     }
 
     async function restoreScheduleMeta() {
         try {
-            const raw = localStorage.getItem('maitino_schedule_247_v1');
+            const raw = localStorage.getItem('maitino_schedule_247_v2') || localStorage.getItem('maitino_schedule_247_v1');
             if (raw) {
                 scheduleEvents = JSON.parse(raw) || [];
                 for (const ev of scheduleEvents) {
+                    ev.time = normalizeTimeHMS(ev.time);
+                    if (!Array.isArray(ev.days) || ev.days.length === 0) ev.days = [1, 2, 3, 4, 5, 6, 0];
                     if (ev.srcMode === 'file') {
                         await loadSchedAudioBlob(ev.id);
                     }
@@ -2530,6 +2878,22 @@
 
     function toggleDayBtn(el) {
         el.classList.toggle('active');
+    }
+
+    async function autoDetectSchedFileDuration(input) {
+        if (!input.files || !input.files[0]) return;
+        const dur = await readAudioDuration(input.files[0]);
+        if (dur > 0) {
+            document.getElementById('sch-duration').value = formatMinSec(Math.ceil(dur));
+        }
+    }
+
+    function autoDetectSchedPlaylistDuration() {
+        const val = document.getElementById('sch-pl-select').value;
+        const found = playlistItems.find(p => String(p.id) === String(val));
+        if (found && found.duration > 0) {
+            document.getElementById('sch-duration').value = formatMinSec(Math.ceil(found.duration));
+        }
     }
 
     function onSchedTypeChange() {
@@ -2585,16 +2949,23 @@
     async function addScheduleEvent() {
         const title = document.getElementById('sch-title').value.trim() || 'Bloque Programado';
         const type = document.getElementById('sch-type').value;
-        const freq = document.getElementById('sch-freq').value;
-        let timeVal = document.getElementById('sch-time').value || '12:00:00';
-        if (timeVal.length === 5) timeVal += ':00';
+        const freq = (type === 'filler') ? 'continuous' : document.getElementById('sch-freq').value;
+        const timeVal = normalizeTimeHMS(document.getElementById('sch-time').value || '12:00:00');
 
-        const durStr = document.getElementById('sch-duration').value.trim() || '00:05:00';
-        const durationSec = parseDurationToSeconds(durStr);
-        const specificDate = document.getElementById('sch-date').value || '';
+        let durStr = document.getElementById('sch-duration').value.trim() || '00:05:00';
+        let durationSec = parseDurationToSeconds(durStr);
+        const specificDate = (document.getElementById('sch-date').value || '').trim();
 
         const days = [];
-        document.querySelectorAll('#sch-days .day-btn.active').forEach(b => days.push(parseInt(b.getAttribute('data-d'), 10)));
+        document.querySelectorAll('#sch-days .day-btn.active').forEach(b => {
+            const dVal = parseInt(b.getAttribute('data-d'), 10);
+            if (!isNaN(dVal)) days.push(dVal);
+        });
+
+        if (!specificDate && days.length === 0) {
+            alert('Marca al menos un día de la semana (L a D) o elige una Fecha Fija.');
+            return;
+        }
 
         const srcMode = document.getElementById('sch-src-mode').value;
         const deck = document.getElementById('sch-deck').value || 'C';
@@ -2611,12 +2982,19 @@
                 return;
             }
             const f = fileIn.files[0];
+            const realDur = await readAudioDuration(f);
+            if (realDur > 0 && durStr === '00:05:00') {
+                durationSec = Math.ceil(realDur);
+            }
             await saveSchedAudioBlob(id, f);
             srcLabel = f.name;
             fileIn.value = '';
         } else if (srcMode === 'playlist') {
             plItemId = document.getElementById('sch-pl-select').value;
             const found = playlistItems.find(p => String(p.id) === plItemId);
+            if (found && found.duration > 0 && durStr === '00:05:00') {
+                durationSec = Math.ceil(found.duration);
+            }
             srcLabel = found ? `Playlist: ${found.file.name}` : 'Playlist (Rotación)';
         } else if (srcMode === 'url-live' || srcMode === 'url-vod') {
             url = document.getElementById('sch-url').value.trim();
@@ -2640,7 +3018,7 @@
             time: timeVal,
             durationSec,
             durStr: formatMinSec(durationSec),
-            days: days.length > 0 ? days : [0, 1, 2, 3, 4, 5, 6],
+            days: days.length > 0 ? days : [1, 2, 3, 4, 5, 6, 0],
             specificDate,
             srcMode,
             srcLabel,
@@ -2660,11 +3038,15 @@
         const ev = scheduleEvents.find(e => e.id === id);
         if (!ev) return;
         ev.enabled = !ev.enabled;
+        if (!ev.enabled) {
+            schedPendingQueue = schedPendingQueue.filter(q => q.event.id !== id);
+        }
         persistScheduleMeta();
         renderScheduleUI();
     }
 
     async function deleteSchedItem(id) {
+        schedPendingQueue = schedPendingQueue.filter(q => q.event.id !== id);
         if (activeSchedState && activeSchedState.event && activeSchedState.event.id === id) {
             stopActiveScheduledEvent();
         }
@@ -2675,8 +3057,8 @@
     }
 
     function formatDaysLabel(ev) {
-        if (ev.specificDate) return ev.specificDate;
-        if (!ev.days || ev.days.length === 7) return 'L-D (24/7)';
+        if (ev.specificDate) return `Fecha: ${ev.specificDate}`;
+        if (!ev.days || ev.days.length === 7) return 'L M X J V S D (Todos)';
         const names = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 0: 'D' };
         return [1, 2, 3, 4, 5, 6, 0].filter(d => ev.days.includes(d)).map(d => names[d]).join(' ');
     }
@@ -2685,8 +3067,8 @@
         if (ev.freq === 'hourly_00') return 'Cada hora :00';
         if (ev.freq === 'hourly_30') return 'Cada hora :30';
         if (ev.freq === 'hourly_both') return 'Cada :00 y :30';
-        if (ev.freq === 'continuous') return 'Continuo 24/7';
-        return ev.time;
+        if (ev.freq === 'continuous') return 'Salvavidas 24/7';
+        return normalizeTimeHMS(ev.time);
     }
 
     function renderScheduleUI() {
@@ -2702,10 +3084,23 @@
             return;
         }
 
-        scheduleEvents.forEach(ev => {
+        // Ordenar visualmente por jerarquía y hora
+        const sortedView = [...scheduleEvents].sort((a, b) => {
+            if (a.type === 'filler' && b.type !== 'filler') return 1;
+            if (b.type === 'filler' && a.type !== 'filler') return -1;
+            const tA = parseTimeToSeconds(a.time);
+            const tB = parseTimeToSeconds(b.time);
+            if (tA !== tB) return tA - tB;
+            return (TYPE_PRIORITY_RANK[b.type] || 0) - (TYPE_PRIORITY_RANK[a.type] || 0);
+        });
+
+        sortedView.forEach(ev => {
             const li = document.createElement('li');
             li.className = 'sched-item';
-            if (activeSchedState && activeSchedState.event && activeSchedState.event.id === ev.id) li.classList.add('running');
+            const isRunning = activeSchedState && activeSchedState.event && activeSchedState.event.id === ev.id;
+            const isQueued = !isRunning && schedPendingQueue.some(q => q.event.id === ev.id);
+            if (isRunning) li.classList.add('running');
+            else if (isQueued) li.classList.add('queued');
             if (!ev.enabled) li.classList.add('disabled-item');
 
             const left = document.createElement('div');
@@ -2720,7 +3115,8 @@
 
             const line1 = document.createElement('span');
             line1.style.cssText = 'font-weight:bold; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-            line1.innerText = `${ev.title} · [${formatFreqLabel(ev)}] · Dur: ${ev.durStr}`;
+            const qTag = isRunning ? ' [EN AIRE]' : (isQueued ? ' [EN COLA]' : '');
+            line1.innerText = `${ev.title}${qTag} · [${formatFreqLabel(ev)}] · Dur: ${ev.durStr}`;
 
             const line2 = document.createElement('span');
             line2.style.cssText = 'font-size:0.62rem; color:#999; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
@@ -2766,19 +3162,27 @@
         isSchedulerActive = !isSchedulerActive;
         const btn = document.getElementById('btn-sched-auto');
         btn.classList.toggle('active', isSchedulerActive);
-        btn.innerText = isSchedulerActive ? 'EMISIÓN 24/7: ON' : 'EMISIÓN 24/7: OFF';
+        btn.innerText = isSchedulerActive ? 'SALVAVIDAS 24/7: ON' : 'SALVAVIDAS 24/7: OFF';
 
         if (isSchedulerActive) {
             requestStudioWakeLock();
             if (schedAutoAntenna && !isBroadcasting) {
-                await toggleLive();
+                if (ensureAntennaAuthorized(false)) {
+                    await toggleLive();
+                } else {
+                    document.getElementById('sched-now-label').innerText = '● Parrilla 24/7 activa (Introduce código para Auto-Antena)';
+                }
             }
-            document.getElementById('sched-now-label').innerText = '● Automatización 24/7 activa · Vigilando parrilla';
-            checkInWindowProgramOnStartup();
+            const sp = getSpainDateParts(new Date());
+            lastCheckedSecOfDay = sp.secOfDay;
+            lastCheckedDateStr = sp.dateStr;
+            checkInWindowProgramOnStartup(sp);
             tickScheduler247();
         } else {
+            schedPendingQueue = [];
             document.getElementById('sched-now-label').innerText = '● En espera de automatización 24/7';
             document.getElementById('sched-next-label').innerText = 'Próximo evento: --';
+            renderScheduleUI();
         }
     }
 
@@ -2794,14 +3198,12 @@
         abAutoDuckGain.gain.setTargetAtTime(duckOn ? 0.16 : 1.0, audioCtx.currentTime, duckOn ? 0.25 : 0.45);
     }
 
-    function finishScheduledDeckEvent() {
+    function stopCurrentScheduledOutputOnly() {
         if (!activeSchedState) return;
         const prev = activeSchedState;
         activeSchedState = null;
 
-        if (prev.isOverlay) {
-            setOverlayDuckingAB(false);
-        }
+        if (prev.isOverlay) setOverlayDuckingAB(false);
         if (prev.deck) {
             const aud = document.getElementById('aud' + prev.deck);
             if (aud && !aud.paused) {
@@ -2809,6 +3211,19 @@
                 syncDeckPlayButton(prev.deck);
             }
         }
+    }
+
+    // Cuando un bloque termina (por fin de pista o por cumplir su duración exacta), lanza el siguiente en cola (ej. NEWS -> AD -> SCHEDULE)
+    function advanceScheduleAfterEventFinish() {
+        stopCurrentScheduledOutputOnly();
+
+        if (schedPendingQueue.length > 0) {
+            const nextItem = schedPendingQueue.shift();
+            // Calcular si el programa encolado tenía ventana fija o entra desde el inicio tras noticias/anuncios
+            launchScheduledEvent(nextItem.event, nextItem.seekOffsetSec || 0, nextItem.overrideDurationSec || null);
+            return;
+        }
+
         renderScheduleUI();
         document.getElementById('sched-now-label').innerText = isSchedulerActive
             ? '● Automatización 24/7 activa · Vigilando parrilla'
@@ -2816,34 +3231,39 @@
     }
 
     function stopActiveScheduledEvent() {
-        finishScheduledDeckEvent();
+        // Cortar el bloque actual; si había cola detrás, pasa al siguiente bloque (o vacía si pulsas de nuevo)
+        advanceScheduleAfterEventFinish();
     }
 
-    async function launchScheduledEvent(ev, seekOffsetSec = 0) {
+    async function launchScheduledEvent(ev, seekOffsetSec = 0, overrideDurationSec = null) {
         await init();
         await ensureAudioContext();
 
-        if (schedAutoAntenna && isSchedulerActive && !isBroadcasting) {
+        if (schedAutoAntenna && isSchedulerActive && !isBroadcasting && ensureAntennaAuthorized(false)) {
             await toggleLive();
         }
 
-        const isOverlay = (ev.type === 'news' || ev.type === 'ad' || ev.type === 'burner');
-
-        // Si había otro evento no-overlay y entra un programa principal nuevo, parar el anterior
-        if (activeSchedState && (!isOverlay || activeSchedState.isOverlay)) {
-            if (activeSchedState.deck && activeSchedState.deck !== ev.deck) {
+        // Si entra un LIVE o STUDIO, limpia cualquier noticia, anuncio o relleno inferior
+        if (isHighPriorityLiveOrStudio(ev)) {
+            schedPendingQueue = schedPendingQueue.filter(q => isHighPriorityLiveOrStudio(q.event));
+            stopCurrentScheduledOutputOnly();
+        } else if (activeSchedState) {
+            // Si había un filler o programa previo distinto, pararlo limpiamente antes de meter el nuevo
+            if (activeSchedState.deck && activeSchedState.deck !== (ev.deck || 'C')) {
                 const oldAud = document.getElementById('aud' + activeSchedState.deck);
                 if (oldAud && !oldAud.paused) { oldAud.pause(); syncDeckPlayButton(activeSchedState.deck); }
             }
         }
 
         const targetDeck = ev.deck || 'C';
-        const durMs = (ev.durationSec || 300) * 1000;
-        const remainingMs = Math.max(3000, durMs - (seekOffsetSec * 1000));
+        const effectiveDurSec = overrideDurationSec !== null ? overrideDurationSec : (ev.durationSec || 300);
+        const remainingMs = Math.max(2000, (effectiveDurSec - seekOffsetSec) * 1000);
+        const isOverlay = (ev.type === 'news' || ev.type === 'ad' || ev.type === 'burner');
 
         activeSchedState = {
             event: ev,
-            endTimeMs: ev.type === 'filler' ? (Date.now() + durMs) : (Date.now() + remainingMs),
+            startTimeMs: Date.now(),
+            endTimeMs: Date.now() + remainingMs,
             deck: null,
             isOverlay
         };
@@ -2860,7 +3280,6 @@
             updateGains();
         }
 
-        // Ejecutar fuente según configuración
         if (ev.srcMode === 'studio-mic') {
             await setMicStateExplicit(true);
         } else if (ev.srcMode.startsWith('mov-')) {
@@ -2906,161 +3325,293 @@
                 aud.loop = shouldLoop;
                 document.getElementById('l' + targetDeck).classList.toggle('active', shouldLoop);
                 document.getElementById('label-deck-' + targetDeck).value = ev.title;
-                if (seekOffsetSec > 2) {
-                    aud.addEventListener('loadedmetadata', function onSeek() {
-                        aud.removeEventListener('loadedmetadata', onSeek);
-                        if (isFinite(aud.duration) && seekOffsetSec < aud.duration) {
-                            try { aud.currentTime = seekOffsetSec; } catch (e) {}
-                        }
-                    });
-                }
+
+                aud.addEventListener('loadedmetadata', function onLoadedDur() {
+                    aud.removeEventListener('loadedmetadata', onLoadedDur);
+                    if (seekOffsetSec > 2 && isFinite(aud.duration) && seekOffsetSec < aud.duration) {
+                        try { aud.currentTime = seekOffsetSec; } catch (e) {}
+                    }
+                    // Ajustar el fin del bloque a la menor entre la duración configurada y la duración real del audio (si no está en bucle)
+                    if (!shouldLoop && isFinite(aud.duration) && aud.duration > 0 && activeSchedState && activeSchedState.event.id === ev.id) {
+                        const audioRemMs = Math.max(1500, (aud.duration - (seekOffsetSec > 2 ? seekOffsetSec : 0)) * 1000) + 600;
+                        const cfgRemMs = Math.max(2000, (effectiveDurSec - seekOffsetSec) * 1000);
+                        activeSchedState.endTimeMs = Date.now() + Math.min(audioRemMs, cfgRemMs);
+                    }
+                });
+
                 aud.play().then(() => syncDeckPlayButton(targetDeck)).catch(err => console.warn(err));
             }
         }
 
-        document.getElementById('sched-now-label').innerText = `● EN AIRE [${ev.type.toUpperCase()}]: ${ev.title}`;
+        const queueInfo = schedPendingQueue.length > 0 ? ` (+${schedPendingQueue.length} en cola)` : '';
+        document.getElementById('sched-now-label').innerText = `● EN AIRE [${ev.type.toUpperCase()}]: ${ev.title}${queueInfo}`;
         renderScheduleUI();
     }
 
     function matchesDayOrDate(ev, sp) {
-        if (!ev.enabled) return false;
-        if (ev.specificDate) return ev.specificDate === sp.dateStr;
+        if (!ev || !ev.enabled) return false;
+        if (ev.specificDate && ev.specificDate.trim() !== '') {
+            return ev.specificDate.trim() === sp.dateStr;
+        }
         return Array.isArray(ev.days) && ev.days.includes(sp.dayOfWeek);
     }
 
-    // Si se activa el modo 24/7 en mitad de un programa horario en curso, lo engancha automáticamente
-    function checkInWindowProgramOnStartup() {
-        if (activeSchedState) return;
-        const sp = getSpainDateParts(new Date());
-        const nowSecOfDay = (sp.hour * 3600) + (sp.minute * 60) + sp.second;
+    function eventMatchesSecondOfDay(ev, secOfDay) {
+        if (ev.type === 'filler' || ev.freq === 'continuous') return false;
+        if (ev.freq === 'exact') {
+            return parseTimeToSeconds(normalizeTimeHMS(ev.time)) === secOfDay;
+        }
+        if (ev.freq === 'hourly_00') {
+            return (secOfDay % 3600) === 0;
+        }
+        if (ev.freq === 'hourly_30') {
+            return (secOfDay % 3600) === 1800;
+        }
+        if (ev.freq === 'hourly_both') {
+            const rem = secOfDay % 3600;
+            return rem === 0 || rem === 1800;
+        }
+        return false;
+    }
 
-        for (const ev of scheduleEvents) {
-            if (!matchesDayOrDate(ev, sp)) continue;
-            if (ev.freq !== 'exact' || ev.type === 'filler') continue;
-            const startSec = parseDurationToSeconds(ev.time);
-            const endSec = startSec + (ev.durationSec || 300);
-            if (nowSecOfDay >= startSec && nowSecOfDay < endSec) {
-                const offset = nowSecOfDay - startSec;
-                launchScheduledEvent(ev, offset);
-                return;
+    // Procesa todos los eventos que coinciden en el mismo segundo aplicando las reglas exactas de prioridad
+    function processTriggeredBatch(matchingEvents, sp, secOfDay) {
+        if (!matchingEvents || matchingEvents.length === 0) return;
+
+        // Filtrar duplicados ya disparados en ese segundo exacto
+        const fresh = matchingEvents.filter(ev => {
+            const slotKey = `${ev.id}_${sp.dateStr}_${secOfDay}`;
+            if (triggeredSlotsMap[slotKey]) return false;
+            triggeredSlotsMap[slotKey] = true;
+            return true;
+        });
+        if (fresh.length === 0) return;
+
+        // 1. ¿Hay un LIVE o STUDIO actualmente activo en emisión?
+        const activeIsLiveOrStudio = activeSchedState && isHighPriorityLiveOrStudio(activeSchedState.event);
+
+        // 2. ¿Entra ahora mismo un LIVE o STUDIO nuevo?
+        const incomingLiveOrStudio = fresh
+            .filter(ev => isHighPriorityLiveOrStudio(ev))
+            .sort((a, b) => (TYPE_PRIORITY_RANK[b.type] || 0) - (TYPE_PRIORITY_RANK[a.type] || 0));
+
+        if (incomingLiveOrStudio.length > 0) {
+            // LIVE o STUDIO ganan sobre noticias, anuncios y programas: entra directo y descarta noticias/anuncios de ese punto horario
+            schedPendingQueue = [];
+            launchScheduledEvent(incomingLiveOrStudio[0], 0);
+            return;
+        }
+
+        if (activeIsLiveOrStudio) {
+            // Mientras haya un LIVE o STUDIO activo, NO entran noticias ni anuncios ni programas encima
+            return;
+        }
+
+        // 3. No hay LIVE ni STUDIO: Orden lógico estricto -> NEWS primero -> AD / BURNER después -> SCHEDULE después
+        const newsList = fresh.filter(ev => ev.type === 'news');
+        const adsAndBurners = fresh.filter(ev => ev.type === 'ad' || ev.type === 'burner')
+            .sort((a, b) => (TYPE_PRIORITY_RANK[b.type] || 0) - (TYPE_PRIORITY_RANK[a.type] || 0));
+        const schedulesList = fresh.filter(ev => ev.type === 'schedule');
+
+        const orderedChain = [...newsList, ...adsAndBurners, ...schedulesList];
+        if (orderedChain.length === 0) return;
+
+        // Si lo que estaba sonando era un FILLER, un SCHEDULE anterior o nada, iniciamos la nueva cadena horaria
+        const currentRank = (activeSchedState && activeSchedState.event) ? (TYPE_PRIORITY_RANK[activeSchedState.event.type] || 0) : 0;
+        const firstNew = orderedChain[0];
+        const firstNewRank = TYPE_PRIORITY_RANK[firstNew.type] || 0;
+
+        if (!activeSchedState || activeSchedState.event.type === 'filler' || firstNewRank >= currentRank) {
+            // Si había un SCHEDULE sonando y a en punto entran NEWS + AD (sin nuevo SCHEDULE), al terminar volverá al SCHEDULE si aún le quedaba tiempo
+            let resumePrevSchedule = null;
+            if (
+                activeSchedState &&
+                activeSchedState.event.type === 'schedule' &&
+                schedulesList.length === 0 &&
+                (newsList.length > 0 || adsAndBurners.length > 0)
+            ) {
+                const totalPreSec = [...newsList, ...adsAndBurners].reduce((acc, e) => acc + (e.durationSec || 60), 0);
+                const remMs = activeSchedState.endTimeMs - Date.now() - (totalPreSec * 1000);
+                if (remMs > 5000) {
+                    const elapsedSec = Math.max(0, Math.floor((Date.now() - activeSchedState.startTimeMs) / 1000) + totalPreSec);
+                    resumePrevSchedule = {
+                        event: activeSchedState.event,
+                        seekOffsetSec: elapsedSec,
+                        overrideDurationSec: Math.floor(remMs / 1000) + elapsedSec
+                    };
+                }
             }
+
+            schedPendingQueue = orderedChain.slice(1).map(ev => ({ event: ev, seekOffsetSec: 0 }));
+            if (resumePrevSchedule) schedPendingQueue.push(resumePrevSchedule);
+
+            launchScheduledEvent(firstNew, 0);
+        } else {
+            // Si está sonando una noticia y justo entra un anuncio o programa, se añade respetando orden en la cola
+            orderedChain.forEach(ev => {
+                if (!schedPendingQueue.some(q => q.event.id === ev.id)) {
+                    schedPendingQueue.push({ event: ev, seekOffsetSec: 0 });
+                }
+            });
+            schedPendingQueue.sort((a, b) => (TYPE_PRIORITY_RANK[b.event.type] || 0) - (TYPE_PRIORITY_RANK[a.event.type] || 0));
+            renderScheduleUI();
         }
     }
 
-    function anyDeckPlaying() {
-        return ['A', 'B', 'C'].some(id => {
+    // Al encender la parrilla 24/7, si estamos dentro del horario de un LIVE, STUDIO o SCHEDULE activo, lo engancha en su punto exacto
+    function checkInWindowProgramOnStartup(sp) {
+        if (activeSchedState) return;
+        const nowSec = sp.secOfDay;
+
+        const inWindowCandidates = [];
+        for (const ev of scheduleEvents) {
+            if (!matchesDayOrDate(ev, sp)) continue;
+            if (ev.freq !== 'exact' || ev.type === 'filler') continue;
+            const startSec = parseTimeToSeconds(normalizeTimeHMS(ev.time));
+            const endSec = startSec + (ev.durationSec || 300);
+            if (nowSec >= startSec && nowSec < endSec) {
+                inWindowCandidates.push({ ev, offset: nowSec - startSec });
+            }
+        }
+
+        if (inWindowCandidates.length > 0) {
+            inWindowCandidates.sort((a, b) => (TYPE_PRIORITY_RANK[b.ev.type] || 0) - (TYPE_PRIORITY_RANK[a.ev.type] || 0));
+            const winner = inWindowCandidates[0];
+            launchScheduledEvent(winner.ev, winner.offset);
+        }
+    }
+
+    function anyManualAudioActive() {
+        const deckPlaying = ['A', 'B', 'C'].some(id => {
             const a = document.getElementById('aud' + id);
             return a && !a.paused && !a.ended;
         });
+        return deckPlaying;
     }
 
     function updateNextEventPreview(sp) {
         const nextEl = document.getElementById('sched-next-label');
         if (!nextEl) return;
-        const nowSec = (sp.hour * 3600) + (sp.minute * 60) + sp.second;
+
+        if (schedPendingQueue.length > 0) {
+            const qNext = schedPendingQueue[0].event;
+            nextEl.innerText = `A continuación en cola: ${qNext.title} (${qNext.type.toUpperCase()})`;
+            return;
+        }
+
+        const nowSec = sp.secOfDay;
         let bestDiff = Infinity;
-        let bestLabel = '--';
+        let bestEv = null;
 
         scheduleEvents.forEach(ev => {
-            if (!matchesDayOrDate(ev, sp) || ev.type === 'filler' || ev.freq === 'continuous') return;
-            let candidateSecs = [];
-            if (ev.freq === 'exact') {
-                candidateSecs.push(parseDurationToSeconds(ev.time));
-            } else if (ev.freq === 'hourly_00') {
-                candidateSecs.push(((sp.hour + 1) % 24) * 3600);
-                if (sp.minute === 0 && sp.second === 0) candidateSecs.push(sp.hour * 3600);
-            } else if (ev.freq === 'hourly_30') {
-                const thisHalf = (sp.hour * 3600) + 1800;
-                candidateSecs.push(thisHalf > nowSec ? thisHalf : (((sp.hour + 1) % 24) * 3600) + 1800);
-            } else if (ev.freq === 'hourly_both') {
-                const thisHalf = (sp.hour * 3600) + 1800;
-                const nextHour = ((sp.hour + 1) % 24) * 3600;
-                candidateSecs.push(thisHalf > nowSec ? thisHalf : nextHour);
-            }
+            if (!ev.enabled || ev.type === 'filler' || ev.freq === 'continuous') return;
+            // Comprobar hoy y mañana para mostrar siempre el próximo evento real
+            for (let dayOffset = 0; dayOffset <= 1; dayOffset++) {
+                const testDate = new Date(Date.now() + (dayOffset * 86400000));
+                const testSp = dayOffset === 0 ? sp : getSpainDateParts(testDate);
+                if (!matchesDayOrDate(ev, testSp)) continue;
 
-            candidateSecs.forEach(cSec => {
-                let diff = cSec - nowSec;
-                if (diff < 0) diff += 86400;
-                if (diff > 0 && diff < bestDiff) {
-                    bestDiff = diff;
-                    bestLabel = `${ev.title} (${ev.type.toUpperCase()}) en ${formatMinSec(diff)}`;
+                let candidateSecs = [];
+                if (ev.freq === 'exact') {
+                    candidateSecs.push(parseTimeToSeconds(normalizeTimeHMS(ev.time)));
+                } else if (ev.freq === 'hourly_00') {
+                    for (let h = 0; h < 24; h++) candidateSecs.push(h * 3600);
+                } else if (ev.freq === 'hourly_30') {
+                    for (let h = 0; h < 24; h++) candidateSecs.push((h * 3600) + 1800);
+                } else if (ev.freq === 'hourly_both') {
+                    for (let h = 0; h < 24; h++) { candidateSecs.push(h * 3600); candidateSecs.push((h * 3600) + 1800); }
                 }
-            });
+
+                candidateSecs.forEach(cSec => {
+                    const diff = (dayOffset * 86400) + cSec - nowSec;
+                    if (diff > 0 && diff < bestDiff) {
+                        bestDiff = diff;
+                        bestEv = ev;
+                    } else if (diff === bestDiff && bestEv && (TYPE_PRIORITY_RANK[ev.type] || 0) > (TYPE_PRIORITY_RANK[bestEv.type] || 0)) {
+                        bestEv = ev;
+                    }
+                });
+            }
         });
 
-        nextEl.innerText = `Próximo evento: ${bestLabel}`;
-    }
-
-    function tickScheduler247() {
-        const sp = getSpainDateParts(new Date());
-        if (isSchedulerActive) {
-            updateNextEventPreview(sp);
-
-            // 1. Verificar expiración por duración del bloque activo
-            if (activeSchedState && Date.now() >= activeSchedState.endTimeMs) {
-                finishScheduledDeckEvent();
-            }
-
-            // 2. Comprobar disparos programados (Noticias :00 / :30, Programas, Anuncios, Burners, Directos)
-            for (const ev of scheduleEvents) {
-                if (!matchesDayOrDate(ev, sp) || ev.type === 'filler' || ev.freq === 'continuous') continue;
-
-                let shouldFire = false;
-                if (ev.freq === 'exact') {
-                    const targetHMS = ev.time.length === 5 ? (ev.time + ':00') : ev.time;
-                    if (sp.hms === targetHMS) shouldFire = true;
-                } else if (ev.freq === 'hourly_00') {
-                    if (sp.minute === 0 && sp.second === 0) shouldFire = true;
-                } else if (ev.freq === 'hourly_30') {
-                    if (sp.minute === 30 && sp.second === 0) shouldFire = true;
-                } else if (ev.freq === 'hourly_both') {
-                    if ((sp.minute === 0 || sp.minute === 30) && sp.second === 0) shouldFire = true;
-                }
-
-                if (shouldFire) {
-                    const slotKey = `${ev.id}_${sp.dateStr}_${sp.hm}`;
-                    if (!triggeredSlotsMap[slotKey]) {
-                        triggeredSlotsMap[slotKey] = true;
-                        launchScheduledEvent(ev, 0);
-                        break;
-                    }
-                }
-            }
-
-            // 3. Continuidad automática 24/7 (FILLER) cuando no hay bloque activo ni pistas sonando
-            if (!activeSchedState && !anyDeckPlaying()) {
-                const fillers = scheduleEvents.filter(ev => ev.type === 'filler' && matchesDayOrDate(ev, sp));
-                if (fillers.length > 0) {
-                    lastFillerRotateIdx = (lastFillerRotateIdx + 1) % fillers.length;
-                    launchScheduledEvent(fillers[lastFillerRotateIdx], 0);
-                } else if (playlistItems.length > 0) {
-                    // Respaldo automático con Playlist Rápida para evitar silencio en antena
-                    const idx = getNextPlaylistItemIndex();
-                    const item = playlistItems[idx];
-                    currentAutoId = item.id;
-                    assignDeckFile('C', item.file);
-                    const audC = document.getElementById('audC');
-                    audC.loop = false;
-                    document.getElementById('lC').classList.remove('active');
-                    document.getElementById('v-dc').value = 0.85;
-                    updateGains();
-                    updatePlaylistUI();
-                    audC.play().then(() => {
-                        syncDeckPlayButton('C');
-                        document.getElementById('sched-now-label').innerText = `● CONTINUIDAD PLAYLIST: ${item.file.name}`;
-                    }).catch(() => {});
-                }
-            }
+        if (bestEv && isFinite(bestDiff)) {
+            nextEl.innerText = `Próximo evento: ${bestEv.title} (${bestEv.type.toUpperCase()}) en ${formatMinSec(bestDiff)}`;
+        } else {
+            nextEl.innerText = `Próximo evento: -- (Salvavidas 24/7 en guardia)`;
         }
     }
 
+    function tickScheduler247() {
+        if (!isSchedulerActive) return;
+        const sp = getSpainDateParts(new Date());
+
+        // Limpiar mapa de disparos si cambia el día
+        if (lastCheckedDateStr && lastCheckedDateStr !== sp.dateStr) {
+            triggeredSlotsMap = {};
+            lastCheckedSecOfDay = -1;
+        }
+        lastCheckedDateStr = sp.dateStr;
+
+        // 1. Verificar fin exacto por duración del bloque actual
+        if (activeSchedState && Date.now() >= activeSchedState.endTimeMs) {
+            advanceScheduleAfterEventFinish();
+        }
+
+        // 2. Escanear todos los segundos transcurridos desde el último tick (impide que se salte un disparo si el navegador retrasa un tick)
+        let secsToCheck = [];
+        if (lastCheckedSecOfDay < 0 || sp.secOfDay < lastCheckedSecOfDay || (sp.secOfDay - lastCheckedSecOfDay) > 15) {
+            secsToCheck = [sp.secOfDay];
+        } else {
+            for (let s = lastCheckedSecOfDay; s <= sp.secOfDay; s++) secsToCheck.push(s);
+        }
+        lastCheckedSecOfDay = sp.secOfDay;
+
+        for (const secCandidate of secsToCheck) {
+            const matchingAtSecond = scheduleEvents.filter(ev => matchesDayOrDate(ev, sp) && eventMatchesSecondOfDay(ev, secCandidate));
+            if (matchingAtSecond.length > 0) {
+                processTriggeredBatch(matchingAtSecond, sp, secCandidate);
+            }
+        }
+
+        // 3. SALVAVIDAS 24/7 LÓGICO: Solo entra si NO hay evento activo, NO hay cola pendiente y NO hay ningún Deck reproduciendo audio
+        if (!activeSchedState && schedPendingQueue.length === 0 && !anyManualAudioActive()) {
+            const fillers = scheduleEvents.filter(ev => ev.type === 'filler' && matchesDayOrDate(ev, sp));
+            if (fillers.length > 0) {
+                lastFillerRotateIdx = (lastFillerRotateIdx + 1) % fillers.length;
+                launchScheduledEvent(fillers[lastFillerRotateIdx], 0);
+            } else if (playlistItems.length > 0) {
+                const idx = getNextPlaylistItemIndex();
+                const item = playlistItems[idx];
+                currentAutoId = item.id;
+                assignDeckFile('C', item.file);
+                const audC = document.getElementById('audC');
+                audC.loop = false;
+                document.getElementById('lC').classList.remove('active');
+                document.getElementById('v-dc').value = 0.85;
+                updateGains();
+                updatePlaylistUI();
+                audC.play().then(() => {
+                    syncDeckPlayButton('C');
+                    document.getElementById('sched-now-label').innerText = `● SALVAVIDAS 24/7 (PLAYLIST): ${item.file.name}`;
+                }).catch(() => {});
+            }
+        }
+
+        updateNextEventPreview(sp);
+    }
+
     restoreScheduleMeta();
-    setInterval(tickScheduler247, 1000);
+    setInterval(tickScheduler247, 500);
 
     // =========================================================================
-    // TRANSMISIÓN EN VIVO Y GRABACIÓN REAL EN MP3 (CBR ESTÉREO NAVEGABLE)
+    // TRANSMISIÓN EN VIVO (PROTEGIDA POR CÓDIGO) Y GRABACIÓN REAL EN MP3
     // =========================================================================
     async function toggleLive() {
+        // Para conectar la antena es obligatorio haber introducido el código correcto
+        if (!isBroadcasting && !ensureAntennaAuthorized(true)) {
+            return;
+        }
+
         await init();
         if (!isInit) return;
         const b = document.getElementById('b-live');
@@ -3069,7 +3620,7 @@
 
         if (!isBroadcasting) {
             initPublicServer();
-            initPrivateServer();
+            initPrivateServer(true);
             requestStudioWakeLock();
 
             isBroadcasting = true;
@@ -3077,6 +3628,7 @@
             liveGain.gain.setValueAtTime(liveGain.gain.value, audioCtx.currentTime);
             liveGain.gain.linearRampToValueAtTime(1.0, audioCtx.currentTime + 0.8);
 
+            b.classList.remove('locked-ant');
             b.innerText = "● EN EL AIRE";
             b.style.background = "red";
             b.style.color = "#fff";
@@ -3089,6 +3641,9 @@
                 tLive.innerText = `📡 Antena: ${formatTimeNoMs(Date.now() - startTimes.live)}`;
             }, 1000);
         } else {
+            // Si bloquearon el panel mientras emitía, también exige el código para desconectar la antena
+            if (!ensureAntennaAuthorized(true)) return;
+
             isBroadcasting = false;
             liveGain.gain.cancelScheduledValues(audioCtx.currentTime);
             liveGain.gain.setValueAtTime(liveGain.gain.value, audioCtx.currentTime);
@@ -3096,11 +3651,9 @@
 
             setTimeout(() => {
                 if (!isBroadcasting) {
-                    b.innerText = "CONECTAR ANTENA";
-                    b.style.background = "#00e676";
-                    b.style.color = "#000";
                     neon.classList.remove('on-air');
                     tLive.classList.remove('live-active');
+                    updateAntennaLockUI(false);
                 }
             }, 800);
 
@@ -3297,3 +3850,5 @@
         frame();
     }
 </script>
+</body>
+</html>
